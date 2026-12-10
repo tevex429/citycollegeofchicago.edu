@@ -444,6 +444,7 @@
             display: flex; justify-content: center; align-items: center;
             color: #0056b3; font-weight: bold; font-size: 14px;
             border: 2px solid #a8c7eb;
+            overflow: hidden;
         }
         .profile-info-text { display: flex; flex-direction: column; line-height: 1.2; }
         .profile-name { color: #a8c7eb; font-weight: 600; font-size: 14px; }
@@ -534,7 +535,7 @@
         .settings-row { display: flex; gap: 20px; margin-bottom: 15px; flex-wrap: wrap; }
         .settings-group { flex: 1; min-width: 250px; margin-bottom: 15px;}
         .settings-group label { display: block; font-size: 14px; font-weight: 600; color: #444; margin-bottom: 7px; }
-        .settings-group input, .settings-group textarea { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; font-family: inherit; }
+        .settings-group input, .settings-group textarea, .settings-group select { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; font-family: inherit; }
         .settings-group input:focus, .settings-group textarea:focus { outline: none; border-color: #0056b3; }
         
         .btn-primary {
@@ -683,6 +684,92 @@
         .profile-photo-lg img {
             width: 100%; height: 100%; object-fit: cover;
         }
+
+        /* =========================================
+           ATTEND CLASS SECTION STYLES
+           ========================================= */
+        .attendance-list {
+            display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px;
+        }
+        .attendance-card {
+            background: white; border: 1px solid #e0e0e0; border-radius: 8px;
+            padding: 20px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .attendance-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+        .attendance-card-info h4 { margin: 0 0 5px 0; font-size: 18px; color: #002b5e; }
+        .attendance-card-info p { margin: 0; font-size: 14px; color: #666; }
+        
+        .attendance-history-table {
+            width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px;
+        }
+        .attendance-history-table th {
+            text-align: left; padding: 10px; background-color: #f4f6f9;
+            border-bottom: 2px solid #ddd; color: #555; font-weight: 600;
+        }
+        .attendance-history-table td {
+            padding: 12px 10px; border-bottom: 1px solid #eee;
+        }
+        .attendance-history-table tr:last-child td { border-bottom: none; }
+
+        /* Quiz / Timer Modal Overlay */
+        #attendance-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 2000;
+            justify-content: center; align-items: center;
+        }
+        .attendance-modal-content {
+            background: white; border-radius: 10px;
+            width: 90%; max-width: 600px; max-height: 90vh;
+            display: flex; flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        .attendance-header {
+            background: #0056b3; color: white; padding: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .attendance-header h3 { margin: 0; font-size: 20px; }
+        .timer-display {
+            font-family: 'Courier New', monospace; font-size: 24px; font-weight: bold;
+            background: rgba(0,0,0,0.2); padding: 5px 15px; border-radius: 5px;
+        }
+        .timer-display.warning { color: #ffc107; animation: pulse 1s infinite; }
+        .timer-display.danger { color: #dc3545; animation: pulse 0.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        
+        .attendance-body { padding: 30px; overflow-y: auto; flex: 1; }
+        .question-block { margin-bottom: 25px; }
+        .question-block p { font-weight: 600; font-size: 16px; margin-bottom: 12px; color: #222; }
+        .option-label {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 15px; border: 1px solid #ddd; border-radius: 5px;
+            margin-bottom: 10px; cursor: pointer; transition: background 0.2s;
+        }
+        .option-label:hover { background-color: #f4f8fb; border-color: #0056b3; }
+        .option-label input[type="radio"] { accent-color: #0056b3; width: 18px; height: 18px; }
+        
+        .attendance-footer {
+            padding: 20px 30px; border-top: 1px solid #eee; background: #fafafa;
+            display: flex; justify-content: flex-end; gap: 15px;
+        }
+
+        /* Success Result View */
+        .result-view { text-align: center; padding: 40px 20px; }
+        .result-view h2 { font-size: 28px; color: #155724; margin-bottom: 10px; }
+        .result-view .score-circle {
+            width: 120px; height: 120px; border-radius: 50%;
+            border: 8px solid #28a745; color: #28a745;
+            font-size: 36px; font-weight: bold;
+            display: flex; justify-content: center; align-items: center;
+            margin: 20px auto;
+        }
+        .result-view p { font-size: 16px; color: #555; margin-bottom: 5px; }
+        .result-view .time-spent { font-size: 18px; font-weight: 600; color: #0056b3; margin-top: 15px; }
 
         /* Print */
         @media print {
@@ -872,6 +959,10 @@
                     <span class="nav-icon">📚</span>
                     <span>Classes</span>
                 </div>
+                <div class="nav-item" onclick="showSection('attend-class', this)">
+                    <span class="nav-icon">🎓</span>
+                    <span>Attend Class</span>
+                </div>
                 <div class="nav-item" onclick="showSection('financial-aid', this)">
                     <span class="nav-icon">💰</span>
                     <span>Financial Aid</span>
@@ -945,6 +1036,38 @@
                                     <td>4</td>
                                     <td><span class="status-badge status-pending">Pending</span></td>
                                 </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ATTEND CLASS SECTION -->
+                <div id="section-attend-class" class="content-section">
+                    <h1 class="page-heading">Attend Class</h1>
+                    <p class="page-subheading">Join your active class session, record attendance, and complete the topic quiz.</p>
+
+                    <div id="attendance-start-view">
+                        <h3 style="margin-bottom: 15px; color: #002b5e;">Active Classes Today</h3>
+                        <div class="attendance-list" id="active-classes-list">
+                            <!-- Generated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Attendance History Table -->
+                    <div class="form-card" style="margin-top: 40px;">
+                        <h3>Attendance History</h3>
+                        <table class="attendance-history-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Course</th>
+                                    <th>Time Attended</th>
+                                    <th>Quiz Score</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-history-body">
+                                <!-- Generated via JS -->
                             </tbody>
                         </table>
                     </div>
@@ -1156,9 +1279,7 @@
                         
                         <div class="photo-upload-row">
                             <div class="profile-photo-lg" id="settings-photo-preview">
-                                <!-- Default placeholder text if no image -->
                                 <span id="photo-placeholder-text">No Photo</span>
-                                <!-- Image tag will be injected here via JS -->
                             </div>
                             <div>
                                 <label for="photo-upload" class="btn-secondary" style="display: inline-block; cursor: pointer;">Upload Profile Photo</label>
@@ -1240,11 +1361,36 @@
         </div>
     </div>
 
+    <!-- ==========================================
+         ATTENDANCE MODAL (Quiz & Timer)
+         ========================================== -->
+    <div id="attendance-modal">
+        <div class="attendance-modal-content">
+            <div class="attendance-header">
+                <div>
+                    <h3 id="modal-course-title">CIS 101: Intro to Computer Science</h3>
+                    <p style="margin: 5px 0 0 0; font-size: 13px; opacity: 0.9;">Topic: Basic Hardware & Software</p>
+                </div>
+                <div class="timer-display" id="modal-timer">00:00</div>
+            </div>
+            
+            <div class="attendance-body" id="modal-body">
+                <!-- Quiz questions injected here -->
+            </div>
+
+            <div class="attendance-footer" id="modal-footer">
+                <button class="btn-secondary" onclick="cancelAttendance()">Cancel</button>
+                <button class="btn-primary" onclick="submitAttendance()">Submit Attendance</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // --- LOCAL STORAGE KEYS ---
         const STORAGE_KEY_PROFILE = 'ccc_student_profile';
         const STORAGE_KEY_BANK = 'ccc_bank_account';
         const STORAGE_KEY_PASSWORD = 'ccc_student_password';
+        const STORAGE_KEY_ATTENDANCE = 'ccc_attendance_records';
         const DEFAULT_PASSWORD = 'Range@2025';
 
         // Auto-fill today's date
@@ -1281,7 +1427,6 @@
             const password = document.getElementById('password').value;
             const errorMsg = document.getElementById('error-msg');
 
-            // Check local storage for updated password, otherwise use default
             const savedPassword = localStorage.getItem(STORAGE_KEY_PASSWORD) || DEFAULT_PASSWORD;
             
             const isValidEmail = email.endsWith('@student.ccc.edu');
@@ -1289,8 +1434,6 @@
 
             if (isValidEmail && isValidPassword) {
                 const username = email.split('@')[0];
-                
-                // Set session storage for active user
                 sessionStorage.setItem('ccc_current_user', username);
 
                 document.getElementById('homepage').style.display = 'none';
@@ -1299,7 +1442,8 @@
                 document.getElementById('user-name-display').textContent = username;
                 errorMsg.style.display = 'none';
                 
-                loadSavedData(); // Load profile and bank info
+                loadSavedData();
+                renderAttendanceHistory();
                 showSection('classes', document.querySelector('.nav-item'));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
@@ -1379,12 +1523,9 @@
         }
 
         // --- DATA PERSISTENCE LOGIC (Local Storage) ---
-        
-        // 1. Load Saved Data on Login
         function loadSavedData() {
             const username = sessionStorage.getItem('ccc_current_user');
             
-            // Load Profile
             const savedProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE));
             if (savedProfile) {
                 document.getElementById('set-student-id').value = savedProfile.studentId || '';
@@ -1394,7 +1535,6 @@
                 document.getElementById('set-phone').value = savedProfile.phone || '';
                 document.getElementById('set-address').value = savedProfile.address || '';
                 
-                // Update Top Bar
                 if(savedProfile.studentId) {
                     document.getElementById('user-id-display').textContent = `ID: ${savedProfile.studentId}`;
                 }
@@ -1402,11 +1542,9 @@
                     updateProfilePhotoUI(savedProfile.photo);
                 }
             } else {
-                // Default values for first time
                 document.getElementById('set-first-name').value = username; 
             }
 
-            // Load Bank Account
             const savedBank = JSON.parse(localStorage.getItem(STORAGE_KEY_BANK));
             if (savedBank) {
                 document.getElementById('bank-form-container').style.display = 'none';
@@ -1419,7 +1557,6 @@
             }
         }
 
-        // 2. Save Settings
         function saveSettings() {
             const profileData = {
                 studentId: document.getElementById('set-student-id').value,
@@ -1428,20 +1565,17 @@
                 email: document.getElementById('set-email').value,
                 phone: document.getElementById('set-phone').value,
                 address: document.getElementById('set-address').value,
-                // Preserve existing photo if one exists
                 photo: document.getElementById('settings-photo-preview').querySelector('img')?.src || null
             };
 
             localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profileData));
             
-            // Update UI instantly
             if (profileData.studentId) {
                 document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`;
             }
             alert('Settings saved successfully! Your information will be remembered.');
         }
 
-        // 3. Change Password
         function changePassword() {
             const currentPw = document.getElementById('current-password').value;
             const newPw = document.getElementById('new-password').value;
@@ -1465,34 +1599,25 @@
             localStorage.setItem(STORAGE_KEY_PASSWORD, newPw);
             alert('Password updated successfully! Use your new password next time you log in.');
             
-            // Clear fields
             document.getElementById('current-password').value = '';
             document.getElementById('new-password').value = '';
             document.getElementById('confirm-password').value = '';
         }
 
-        // 4. Bank Account Logic
         function addBankAccount(event) {
             event.preventDefault();
             const bankName = document.getElementById('bank-name').value;
             const accountNum = document.getElementById('account-number').value;
             const last4 = accountNum.slice(-4);
 
-            const bankData = {
-                bankName: bankName,
-                last4: last4
-            };
-
-            // Save to local storage
+            const bankData = { bankName: bankName, last4: last4 };
             localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(bankData));
 
-            // Update UI
             document.getElementById('display-bank-name').textContent = bankName;
             document.getElementById('display-account-last4').textContent = last4;
             document.getElementById('bank-form-container').style.display = 'none';
             document.getElementById('bank-success-container').style.display = 'block';
             
-            // Clear inputs
             document.getElementById('bank-name').value = '';
             document.getElementById('routing-number').value = '';
             document.getElementById('account-number').value = '';
@@ -1504,7 +1629,6 @@
             document.getElementById('bank-success-container').style.display = 'none';
         }
 
-        // 5. Profile Photo Upload Logic
         function previewProfilePhoto(event) {
             const file = event.target.files[0];
             if (file) {
@@ -1517,7 +1641,6 @@
                     const base64Image = e.target.result;
                     updateProfilePhotoUI(base64Image);
                     
-                    // Save to storage immediately
                     let savedProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE)) || {};
                     savedProfile.photo = base64Image;
                     localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(savedProfile));
@@ -1527,18 +1650,229 @@
         }
 
         function updateProfilePhotoUI(base64Image) {
-            // Update Settings Preview
             const preview = document.getElementById('settings-photo-preview');
             preview.innerHTML = `<img src="${base64Image}" alt="Profile Photo">`;
             
-            // Update Top Bar Widget
             const topPhoto = document.getElementById('top-profile-photo');
             topPhoto.innerHTML = `<img src="${base64Image}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+        }
+
+        // --- ATTEND CLASS & QUIZ LOGIC ---
+        const classesData = [
+            { id: 'CIS101', code: 'CIS 101', title: 'Intro to Computer Science', topic: 'Basic Hardware & Software' },
+            { id: 'ENG102', code: 'ENG 102', title: 'English Composition II', topic: 'Thesis Statements & Structure' },
+            { id: 'MATH201', code: 'MATH 201', title: 'Calculus I', topic: 'Limits and Derivatives' },
+            { id: 'HIS105', code: 'HIS 105', title: 'U.S. History to 1877', topic: 'The American Revolution' }
+        ];
+
+        const quizQuestions = {
+            'CIS101': [
+                { q: 'Which of the following is considered hardware?', options: ['Windows 11', 'Microsoft Word', 'CPU', 'Google Chrome'], correct: 2 },
+                { q: 'What does RAM stand for?', options: ['Random Access Memory', 'Read Only Memory', 'Rapid Access Module', 'Run Active Memory'], correct: 0 },
+                { q: 'Which component is known as the "brain" of the computer?', options: ['Hard Drive', 'Processor (CPU)', 'Monitor', 'Keyboard'], correct: 1 }
+            ],
+            'ENG102': [
+                { q: 'What is the primary purpose of a thesis statement?', options: ['To provide a summary of the plot', 'To state the main argument of the essay', 'To list all sources used', 'To ask a rhetorical question'], correct: 1 },
+                { q: 'Which of these is a credible source for a research paper?', options: ['A personal blog', 'A peer-reviewed journal article', 'A Wikipedia page', 'A social media post'], correct: 1 }
+            ],
+            'MATH201': [
+                { q: 'What is the limit of f(x) = 1/x as x approaches infinity?', options: ['1', '0', 'Infinity', 'Undefined'], correct: 1 },
+                { q: 'What is the derivative of x^2?', options: ['x', '2x', 'x^3/3', '2'], correct: 1 }
+            ],
+            'HIS105': [
+                { q: 'In what year was the Declaration of Independence signed?', options: ['1776', '1781', '1789', '1765'], correct: 0 },
+                { q: 'Who was the commander-in-chief of the Continental Army?', options: ['Thomas Jefferson', 'John Adams', 'George Washington', 'Benjamin Franklin'], correct: 2 }
+            ]
+        };
+
+        let currentAttendance = {
+            classId: null,
+            startTime: null,
+            timerInterval: null,
+            elapsedSeconds: 0,
+            timeLimitSeconds: 300 // 5 minutes limit for the quiz/attendance
+        };
+
+        function renderActiveClasses() {
+            const container = document.getElementById('active-classes-list');
+            container.innerHTML = '';
+            
+            classesData.forEach(cls => {
+                const card = document.createElement('div');
+                card.className = 'attendance-card';
+                card.innerHTML = `
+                    <div class="attendance-card-info">
+                        <h4>${cls.code}: ${cls.title}</h4>
+                        <p>Topic: ${cls.topic} | Instructor: Dr. A. Johnson</p>
+                    </div>
+                    <button class="btn-primary" onclick="startAttendance('${cls.id}')">Join Class & Quiz</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function startAttendance(classId) {
+            const cls = classesData.find(c => c.id === classId);
+            if (!cls) return;
+
+            currentAttendance.classId = classId;
+            currentAttendance.startTime = Date.now();
+            currentAttendance.elapsedSeconds = 0;
+
+            document.getElementById('modal-course-title').textContent = `${cls.code}: ${cls.title}`;
+            document.querySelector('.attendance-header p').textContent = `Topic: ${cls.topic}`;
+            document.getElementById('modal-timer').textContent = '00:00';
+            document.getElementById('modal-timer').className = 'timer-display';
+            document.getElementById('modal-footer').innerHTML = `
+                <button class="btn-secondary" onclick="cancelAttendance()">Cancel</button>
+                <button class="btn-primary" onclick="submitAttendance()">Submit Attendance</button>
+            `;
+
+            // Render Questions
+            const quizContainer = document.getElementById('modal-body');
+            quizContainer.innerHTML = '';
+            const questions = quizQuestions[classId] || [];
+
+            questions.forEach((q, index) => {
+                const block = document.createElement('div');
+                block.className = 'question-block';
+                block.innerHTML = `<p>${index + 1}. ${q.q}</p>`;
+                q.options.forEach((opt, optIndex) => {
+                    const label = document.createElement('label');
+                    label.className = 'option-label';
+                    label.innerHTML = `<input type="radio" name="q${index}" value="${optIndex}"> ${opt}`;
+                    block.appendChild(label);
+                });
+                quizContainer.appendChild(block);
+            });
+
+            // Start Timer
+            const timerDisplay = document.getElementById('modal-timer');
+            currentAttendance.timerInterval = setInterval(() => {
+                currentAttendance.elapsedSeconds++;
+                const remaining = currentAttendance.timeLimitSeconds - currentAttendance.elapsedSeconds;
+                
+                if (remaining >= 0) {
+                    const mins = Math.floor(remaining / 60).toString().padStart(2, '0');
+                    const secs = (remaining % 60).toString().padStart(2, '0');
+                    timerDisplay.textContent = `${mins}:${secs}`;
+                    
+                    if (remaining <= 60) timerDisplay.classList.add('danger');
+                    else if (remaining <= 120) timerDisplay.classList.add('warning');
+                } else {
+                    // Time is up
+                    clearInterval(currentAttendance.timerInterval);
+                    alert('Time limit reached! Submitting your answers automatically.');
+                    submitAttendance();
+                }
+            }, 1000);
+
+            document.getElementById('attendance-modal').style.display = 'flex';
+        }
+
+        function cancelAttendance() {
+            clearInterval(currentAttendance.timerInterval);
+            document.getElementById('attendance-modal').style.display = 'none';
+            currentAttendance.classId = null;
+        }
+
+        function submitAttendance() {
+            clearInterval(currentAttendance.timerInterval);
+            
+            const classId = currentAttendance.classId;
+            const cls = classesData.find(c => c.id === classId);
+            const questions = quizQuestions[classId] || [];
+            
+            let score = 0;
+            let answeredAll = true;
+
+            questions.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selected) {
+                    if (parseInt(selected.value) === q.correct) score++;
+                } else {
+                    answeredAll = false;
+                }
+            });
+
+            if (!answeredAll && currentAttendance.elapsedSeconds < currentAttendance.timeLimitSeconds) {
+                if(!confirm('You have not answered all questions. Are you sure you want to submit?')) {
+                    // Restart timer if user cancels
+                    currentAttendance.timerInterval = setInterval(() => { /* timer logic */ }, 1000);
+                    return;
+                }
+            }
+
+            const timeSpentMins = Math.floor(currentAttendance.elapsedSeconds / 60);
+            const timeSpentSecs = currentAttendance.elapsedSeconds % 60;
+            const timeString = `${timeSpentMins}m ${timeSpentSecs}s`;
+
+            // Save Record
+            const record = {
+                date: new Date().toLocaleDateString('en-US'),
+                time: new Date().toLocaleTimeString('en-US'),
+                classCode: cls.code,
+                className: cls.title,
+                timeAttended: timeString,
+                score: `${score}/${questions.length}`,
+                percentage: Math.round((score / questions.length) * 100)
+            };
+
+            let history = JSON.parse(localStorage.getItem(STORAGE_KEY_ATTENDANCE)) || [];
+            history.unshift(record); // Add to beginning
+            localStorage.setItem(STORAGE_KEY_ATTENDANCE, JSON.stringify(history));
+
+            // Show Result View in Modal
+            document.getElementById('modal-body').innerHTML = `
+                <div class="result-view">
+                    <h2>Attendance Recorded!</h2>
+                    <p>You have successfully attended <strong>${cls.code}</strong>.</p>
+                    <div class="score-circle">${record.percentage}%</div>
+                    <p style="font-size: 18px; font-weight: bold; color: #333;">Score: ${record.score}</p>
+                    <p class="time-spent">Time Attended: ${record.timeAttended}</p>
+                </div>
+            `;
+            document.getElementById('modal-footer').innerHTML = `
+                <button class="btn-primary" onclick="closeResultAndRefresh()">Done</button>
+            `;
+
+            renderAttendanceHistory();
+        }
+
+        function closeResultAndRefresh() {
+            document.getElementById('attendance-modal').style.display = 'none';
+            currentAttendance.classId = null;
+        }
+
+        function renderAttendanceHistory() {
+            const tbody = document.getElementById('attendance-history-body');
+            tbody.innerHTML = '';
+            
+            const history = JSON.parse(localStorage.getItem(STORAGE_KEY_ATTENDANCE)) || [];
+            
+            if (history.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #888;">No attendance records found.</td></tr>`;
+                return;
+            }
+
+            history.forEach(rec => {
+                const tr = document.createElement('tr');
+                const statusColor = rec.percentage >= 70 ? 'color: #155724; font-weight: bold;' : 'color: #856404; font-weight: bold;';
+                tr.innerHTML = `
+                    <td>${rec.date}</td>
+                    <td><span class="course-code">${rec.classCode}</span> - ${rec.className}</td>
+                    <td>${rec.timeAttended}</td>
+                    <td>${rec.score} (${rec.percentage}%)</td>
+                    <td style="${statusColor}">${rec.percentage >= 70 ? 'Passed' : 'Needs Review'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
         }
 
         // Initialize states on load
         document.addEventListener('DOMContentLoaded', () => {
             resetAwards();
+            renderActiveClasses();
         });
     </script>
 
