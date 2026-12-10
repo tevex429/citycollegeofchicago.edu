@@ -503,7 +503,42 @@
         .status-enrolled { background-color: #d4edda; color: #155724; }
         .status-pending { background-color: #fff3cd; color: #856404; }
 
+        /* Transcript & Settings Forms */
+        .form-card {
+            background: white; border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            padding: 30px; margin-bottom: 25px;
+        }
+        .form-card h3 { margin: 0 0 20px 0; font-size: 20px; color: #002b5e; border-bottom: 1px solid #eee; padding-bottom: 10px;}
+        .settings-row { display: flex; gap: 20px; margin-bottom: 15px; flex-wrap: wrap; }
+        .settings-group { flex: 1; min-width: 250px; margin-bottom: 15px;}
+        .settings-group label { display: block; font-size: 14px; font-weight: 600; color: #444; margin-bottom: 7px; }
+        .settings-group input { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+        .settings-group input:focus { outline: none; border-color: #0056b3; }
+        .btn-primary {
+            background-color: #0056b3; color: white;
+            padding: 10px 20px; border: none; border-radius: 5px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover { background-color: #004494; }
+        .btn-secondary {
+            background-color: #fff; color: #0056b3;
+            padding: 10px 20px; border: 1px solid #0056b3; border-radius: 5px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-secondary:hover { background-color: #e6f2ff; }
+
         /* Financial Aid */
+        .disbursement-banner {
+            background-color: #fff3cd; color: #856404;
+            border-left: 5px solid #ffc107;
+            padding: 15px 20px; border-radius: 0 4px 4px 0;
+            font-weight: 600; margin-bottom: 25px;
+            display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
         .page {
             background-color: #ffffff; width: 100%;
             max-width: 850px; min-height: 1050px;
@@ -600,21 +635,24 @@
         }
         .total-actions {
             color: #0056b3; font-size: 16px; font-weight: 500;
-            display: flex; align-items: center;
+            display: flex; align-items: center; cursor: pointer;
         }
         .total-actions::before { content: "▼ "; font-size: 12px; margin-right: 5px; }
+        .total-actions:hover { text-decoration: underline; }
 
         /* Print */
         @media print {
             body { background-color: white; }
-            #homepage, #login-modal, #dashboard .top-bar, #dashboard .sidebar { display: none !important; }
+            #homepage, #login-modal, #dashboard .top-bar, #dashboard .sidebar,
+            .disbursement-banner, .print-btn-container, .dashboard-actions { display: none !important; }
             #dashboard { display: block !important; }
             .dashboard-body { display: block; }
             .main-content { padding: 0; background: white; }
             .content-section { display: none !important; }
-            .content-section.active { display: block !important; }
+            #section-financial-aid.active { display: block !important; }
             #section-financial-aid.active .page {
                 box-shadow: none; margin: 0; page-break-after: always; border: none;
+                max-width: 100%; min-height: 100vh;
             }
             #section-financial-aid.active .page:last-child { page-break-after: auto; }
             .cover-page { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -785,6 +823,14 @@
                     <span class="nav-icon">💰</span>
                     <span>Financial Aid</span>
                 </div>
+                <div class="nav-item" onclick="showSection('transcripts', this)">
+                    <span class="nav-icon">📄</span>
+                    <span>Transcripts</span>
+                </div>
+                <div class="nav-item" onclick="showSection('settings', this)">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </div>
             </div>
 
             <div class="main-content">
@@ -849,8 +895,20 @@
 
                 <!-- FINANCIAL AID SECTION -->
                 <div id="section-financial-aid" class="content-section">
-                    <h1 class="page-heading">Financial Aid</h1>
-                    <p class="page-subheading">Academic Year 2026 &ndash; 2027 Award Package</p>
+                    
+                    <div class="dashboard-actions" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                        <div>
+                            <h1 class="page-heading">Financial Aid</h1>
+                            <p class="page-subheading">Academic Year 2026 &ndash; 2027 Award Package</p>
+                        </div>
+                        <button class="btn-primary print-btn-container" onclick="window.print()" style="display: flex; align-items: center; gap: 8px;">
+                            🖨️ Print / Save PDF
+                        </button>
+                    </div>
+
+                    <div class="disbursement-banner">
+                        <span>⏳</span> Disbursement is currently in progress for the Spring 2027 semester. Funds will be applied to your account shortly.
+                    </div>
 
                     <!-- PAGE 1: COVER PAGE -->
                     <div class="page cover-page">
@@ -888,16 +946,16 @@
                                 <h2>Scholarships and Grants</h2>
                                 <p>Money you don't have to pay back</p>
                             </div>
-                            <div class="summary-amount">$12,400.00</div>
+                            <div class="summary-amount" id="summary-total">$12,400.00</div>
                         </div>
 
-                        <div class="award-list">
+                        <div class="award-list" id="award-list-container">
                             <div class="award-item bg-light-green">
                                 <div class="award-header">
                                     <span>City College of Chicago Grant</span>
                                     <span>$11,600.00</span>
                                 </div>
-                                <div class="status">ACCEPTED</div>
+                                <div class="status" id="status-1">PENDING ACCEPTANCE</div>
                                 <a href="#" class="view-link">View award</a>
                             </div>
                             <div class="award-item bg-light-blue">
@@ -905,7 +963,7 @@
                                     <span>Federal Pell Grant</span>
                                     <span>$600.00</span>
                                 </div>
-                                <div class="status">ACCEPTED</div>
+                                <div class="status" id="status-2">PENDING ACCEPTANCE</div>
                                 <a href="#" class="view-link">View award</a>
                             </div>
                             <div class="award-item bg-light-green">
@@ -913,7 +971,7 @@
                                     <span>Next NC Scholarship</span>
                                     <span>$200.00</span>
                                 </div>
-                                <div class="status">ACCEPTED</div>
+                                <div class="status" id="status-3">PENDING ACCEPTANCE</div>
                                 <a href="#" class="view-link">View award</a>
                             </div>
                         </div>
@@ -925,10 +983,120 @@
                         <div class="total-section">
                             <div class="total-row">
                                 <span>Total Awards</span>
-                                <span>$12,400.00</span>
+                                <span id="final-total">$0.00</span>
                             </div>
-                            <div class="total-actions">Accept or Decline All</div>
+                            <div class="total-actions" id="accept-decline-btn" onclick="toggleAwards()">
+                                Accept All Awards
+                            </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- TRANSCRIPTS SECTION -->
+                <div id="section-transcripts" class="content-section">
+                    <h1 class="page-heading">Transcripts</h1>
+                    <p class="page-subheading">View your unofficial transcript or request an official copy.</p>
+                    
+                    <div class="form-card">
+                        <h3>Unofficial Transcript</h3>
+                        <table class="class-table" style="margin-bottom: 20px;">
+                            <thead>
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Title</th>
+                                    <th>Grade</th>
+                                    <th>Credits</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="course-code">ENG 101</td>
+                                    <td class="course-name">English Composition I</td>
+                                    <td>A</td>
+                                    <td>3</td>
+                                </tr>
+                                <tr>
+                                    <td class="course-code">MATH 118</td>
+                                    <td class="course-name">General Education Math</td>
+                                    <td>B+</td>
+                                    <td>4</td>
+                                </tr>
+                                <tr>
+                                    <td class="course-code">PSY 201</td>
+                                    <td class="course-name">General Psychology</td>
+                                    <td>A-</td>
+                                    <td>3</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="btn-secondary" onclick="alert('Downloading unofficial transcript...')">Download Unofficial PDF</button>
+                    </div>
+
+                    <div class="form-card">
+                        <h3>Request Official Transcript</h3>
+                        <p style="margin-bottom: 15px; font-size: 14px; color: #555;">Official transcripts are sent directly to third parties (e.g., universities, employers).</p>
+                        <button class="btn-primary" onclick="alert('Redirecting to official transcript request portal...')">Request Official Transcript</button>
+                    </div>
+                </div>
+
+                <!-- SETTINGS SECTION -->
+                <div id="section-settings" class="content-section">
+                    <h1 class="page-heading">Account Settings</h1>
+                    <p class="page-subheading">Manage your contact information and security preferences.</p>
+
+                    <div class="form-card">
+                        <h3>Contact Information</h3>
+                        <div class="settings-row">
+                            <div class="settings-group">
+                                <label>First Name</label>
+                                <input type="text" value="Jane">
+                            </div>
+                            <div class="settings-group">
+                                <label>Last Name</label>
+                                <input type="text" value="Doe">
+                            </div>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-group">
+                                <label>Personal Email</label>
+                                <input type="email" value="jane.doe@gmail.com">
+                            </div>
+                            <div class="settings-group">
+                                <label>Phone Number</label>
+                                <input type="tel" value="(773) 555-0198">
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="alert('Contact information updated successfully!')">Save Changes</button>
+                    </div>
+
+                    <div class="form-card">
+                        <h3>Change Password</h3>
+                        <div class="settings-group">
+                            <label>Current Password</label>
+                            <input type="password" placeholder="Enter current password">
+                        </div>
+                        <div class="settings-group">
+                            <label>New Password</label>
+                            <input type="password" placeholder="Enter new password">
+                        </div>
+                        <div class="settings-group">
+                            <label>Confirm New Password</label>
+                            <input type="password" placeholder="Confirm new password">
+                        </div>
+                        <button class="btn-primary" onclick="alert('Password updated successfully!')">Update Password</button>
+                    </div>
+                    
+                    <div class="form-card">
+                        <h3>Notification Preferences</h3>
+                        <div class="checkbox-row" style="margin-top: 10px;">
+                            <input type="checkbox" id="email-notif" checked>
+                            <label for="email-notif">Receive email notifications for grades and financial aid</label>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="sms-notif">
+                            <label for="sms-notif">Receive SMS text alerts for urgent updates</label>
+                        </div>
+                        <button class="btn-secondary" onclick="alert('Notification preferences saved!')" style="margin-top: 10px;">Save Preferences</button>
                     </div>
                 </div>
 
@@ -1006,7 +1174,66 @@
             document.getElementById('email').value = '';
             document.getElementById('password').value = '';
             document.getElementById('error-msg').style.display = 'none';
+            // Reset Financial Aid state
+            resetAwards();
         }
+
+        // Financial Aid Interactions
+        let awardsAccepted = false;
+
+        function toggleAwards() {
+            awardsAccepted = !awardsAccepted;
+            const statusElements = [
+                document.getElementById('status-1'),
+                document.getElementById('status-2'),
+                document.getElementById('status-3')
+            ];
+            const totalElement = document.getElementById('final-total');
+            const summaryTotal = document.getElementById('summary-total');
+            const actionBtn = document.getElementById('accept-decline-btn');
+
+            if (awardsAccepted) {
+                statusElements.forEach(el => {
+                    el.textContent = 'ACCEPTED';
+                    el.style.color = '#155724'; // Green
+                    el.style.fontWeight = 'bold';
+                });
+                totalElement.textContent = '$12,400.00';
+                summaryTotal.textContent = '$12,400.00';
+                actionBtn.textContent = 'Decline All Awards';
+            } else {
+                statusElements.forEach(el => {
+                    el.textContent = 'PENDING ACCEPTANCE';
+                    el.style.color = '#666'; // Gray
+                    el.style.fontWeight = 'normal';
+                });
+                totalElement.textContent = '$0.00';
+                summaryTotal.textContent = '$0.00';
+                actionBtn.textContent = 'Accept All Awards';
+            }
+        }
+
+        function resetAwards() {
+            awardsAccepted = false;
+            const statusElements = [
+                document.getElementById('status-1'),
+                document.getElementById('status-2'),
+                document.getElementById('status-3')
+            ];
+            statusElements.forEach(el => {
+                el.textContent = 'PENDING ACCEPTANCE';
+                el.style.color = '#666';
+                el.style.fontWeight = 'normal';
+            });
+            document.getElementById('final-total').textContent = '$0.00';
+            document.getElementById('summary-total').textContent = '$0.00';
+            document.getElementById('accept-decline-btn').textContent = 'Accept All Awards';
+        }
+
+        // Initialize awards to pending state on load
+        document.addEventListener('DOMContentLoaded', () => {
+            resetAwards();
+        });
     </script>
 
 </body>
