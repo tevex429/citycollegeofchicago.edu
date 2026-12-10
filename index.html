@@ -7,7 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <!-- html2canvas for ID Card Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         /* --- Global Resets & Base --- */
@@ -197,9 +196,9 @@
         .dashboard-body { display: flex; flex: 1; }
         
         /* Sidebar Styles */
-        .sidebar { width: 230px; background-color: #ffffff; border-right: 1px solid #ddd; padding: 20px 0; flex-shrink: 0; }
+        .sidebar { width: 240px; background-color: #ffffff; border-right: 1px solid #ddd; padding: 20px 0; flex-shrink: 0; }
         .sidebar h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #999; padding: 0 20px; margin-bottom: 15px; }
-        .nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 20px; cursor: pointer; font-size: 14px; color: #444; border-left: 4px solid transparent; margin-bottom: 4px; transition: all 0.2s; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 20px; cursor: pointer; font-size: 13px; color: #444; border-left: 4px solid transparent; margin-bottom: 4px; transition: all 0.2s; }
         .nav-item:hover { background-color: #f4f8fb; }
         .nav-item.active { border: 2px solid #0056b3; border-left: 6px solid #0056b3; background-color: #e6f2ff; color: #0056b3; font-weight: 700; border-radius: 4px; }
 
@@ -221,14 +220,14 @@
         .settings-row { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
         .settings-group { flex: 1 1 200px; }
         .settings-group label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 5px; }
-        .settings-group input, .settings-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; }
+        .settings-group input, .settings-group textarea, .settings-group select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; }
         
         .btn-primary, .btn-secondary, .btn-danger { padding: 8px 15px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; }
         .btn-primary { background-color: #0056b3; color: white; border: none; }
         .btn-secondary { background-color: #fff; color: #0056b3; border: 1px solid #0056b3; }
         .btn-danger { background-color: #fff; color: #dc3545; border: 1px solid #dc3545; }
 
-        /* Stats Dashboard for Attendance */
+        /* Stats Dashboard */
         .stats-container { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
         .stat-box { background: white; border-radius: 8px; padding: 15px; flex: 1 1 150px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; border-top: 4px solid #0056b3; }
         .stat-box h4 { font-size: 12px; color: #666; text-transform: uppercase; margin-bottom: 5px; }
@@ -247,28 +246,24 @@
         .summary-box { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; background: #f8f9fa; padding: 15px; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 20px; }
         .circle-chart { width: 70px; height: 70px; border-radius: 50%; border: 6px solid #0056b3; display: flex; justify-content: center; align-items: center; font-weight: bold; color: #0056b3; flex-shrink: 0; }
 
-        /* Attendance Modal */
-        #attendance-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; padding: 10px; }
-        .attendance-modal-content { background: white; border-radius: 8px; width: 100%; max-width: 500px; max-height: 95vh; display: flex; flex-direction: column; overflow: hidden; }
-        .attendance-header { background: #0056b3; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .attendance-header h3 { font-size: 16px; margin: 0; }
+        /* Modals (Quiz, Notes) */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; padding: 10px; }
+        .modal-content { background: white; border-radius: 8px; width: 100%; max-width: 550px; max-height: 95vh; display: flex; flex-direction: column; overflow: hidden; }
+        .modal-header { background: #0056b3; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .modal-header h3 { font-size: 16px; margin: 0; }
         .timer-display { font-family: monospace; font-size: 18px; font-weight: bold; background: rgba(0,0,0,0.2); padding: 4px 10px; border-radius: 4px; }
-        .timer-display.warning { color: #ffc107; }
         .timer-display.danger { color: #dc3545; animation: pulse 0.5s infinite; }
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
         
-        .attendance-body { padding: 15px; overflow-y: auto; flex: 1; }
+        .modal-body { padding: 15px; overflow-y: auto; flex: 1; }
         .question-block { margin-bottom: 20px; }
         .question-block p { font-size: 14px; font-weight: 600; margin-bottom: 10px; line-height: 1.4; }
         .option-label { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 8px; cursor: pointer; font-size: 14px; }
         .option-label:hover { background-color: #f4f8fb; border-color: #0056b3; }
         
-        .attendance-footer { padding: 15px; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 10px; }
-        .result-view { text-align: center; padding: 20px; }
-        .result-view h2 { font-size: 20px; color: #155724; margin-bottom: 10px; }
-        .result-view .score-circle { width: 90px; height: 90px; border-radius: 50%; border: 6px solid #28a745; color: #28a745; font-size: 28px; font-weight: bold; display: flex; justify-content: center; align-items: center; margin: 15px auto; }
-
-        /* Student ID Card Styling */
+        .modal-footer { padding: 15px; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 10px; }
+        
+        /* ID Card */
         #id-card-container {
             width: 340px; height: 214px; background: linear-gradient(135deg, #002b5e 0%, #0056b3 100%);
             border-radius: 12px; color: white; padding: 15px; box-sizing: border-box;
@@ -282,9 +277,8 @@
         .id-card-photo img { width: 100%; height: 100%; object-fit: cover; }
         .id-card-info { font-size: 12px; line-height: 1.5; }
         .id-card-info strong { display: block; font-size: 14px; text-transform: uppercase; }
-        .id-card-footer { position: absolute; bottom: 10px; left: 15px; font-size: 9px; opacity: 0.7; }
 
-        /* Transcript Styling */
+        /* Transcript */
         .transcript-doc { background: white; padding: 30px; border: 1px solid #ccc; max-width: 800px; margin: 0 auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         .transcript-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #0056b3; padding-bottom: 15px; margin-bottom: 20px; }
         .transcript-logo { font-size: 28px; font-weight: 900; color: #0056b3; font-family: 'Bebas Neue', sans-serif; line-height: 1; }
@@ -294,22 +288,15 @@
         .transcript-grades { width: 100%; border-collapse: collapse; margin-top: 20px; }
         .transcript-grades th, .transcript-grades td { border: 1px solid #ccc; padding: 10px; text-align: left; font-size: 13px; }
 
-        /* =========================================
-           MOBILE RESPONSIVE DESIGN
-           ========================================= */
+        /* Responsive */
         @media (max-width: 768px) {
             .top-bar-black { display: none; }
             .main-header { padding: 10px; text-align: center; }
-            .logo-area h1 { font-size: 28px; }
-            .logo-area span { font-size: 12px; letter-spacing: 4px; }
             .main-nav { display: none; }
             .blue-line { height: 6px; }
-            
             .hero-section { min-height: 250px; flex: 1 1 100%; }
             .hero-content h2 { font-size: 24px; }
             .hero-content h3 { font-size: 16px; }
-            .hero-btn { padding: 8px 15px; font-size: 13px; }
-            
             .side-panels { flex: 1 1 100%; }
             .footer-btn-yellow { width: 100%; font-size: 13px; padding: 10px; }
             .footer-btn-blue { min-width: 100%; font-size: 13px; padding: 10px; }
@@ -328,6 +315,7 @@
                 display: flex; flex-direction: row; justify-content: space-around;
                 position: fixed; bottom: 0; left: 0; z-index: 200;
                 padding: 5px 0; background: #fff; box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+                overflow-x: auto;
             }
             .sidebar h3 { display: none; }
             .nav-item {
@@ -335,7 +323,7 @@
                 border-left: none; text-align: center; gap: 4px; margin-bottom: 0;
             }
             .nav-item.active { background-color: transparent; color: #0056b3; border: none; border-bottom: 3px solid #0056b3; border-radius: 0; }
-            .nav-icon { font-size: 20px; }
+            .nav-icon { font-size: 18px; }
 
             .main-content { padding: 15px; padding-bottom: 80px; }
             .page-heading { font-size: 20px; }
@@ -355,14 +343,14 @@
             .date-section { text-align: left; }
             .summary-amount { font-size: 22px; }
             
-            .attendance-modal-content { max-height: 90vh; }
+            .modal-content { max-height: 90vh; }
             #id-card-container { width: 100%; max-width: 340px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- HOMEPAGE -->
+    <!-- HOMEPAGE (Kept original for branding) -->
     <div id="homepage">
         <div class="top-bar-black">
             <a href="#" class="highlight-green">Virtual Student Services</a>
@@ -388,10 +376,6 @@
                 <a href="#">Transfer & Career</a>
                 <a href="#">About</a>
                 <a href="#">Contact</a>
-                <a href="#" class="nav-phone">
-                    <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-                    (773) COLLEGE
-                </a>
             </div>
         </div>
         <div class="blue-line"></div>
@@ -401,20 +385,11 @@
                 <div class="hero-geo-left"></div>
                 <div class="hero-geo-right"></div>
                 
-                <div class="carousel-arrow arrow-left">&lt;</div>
-                <div class="carousel-dots">
-                    <div class="dot active"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                </div>
-
                 <div class="hero-content">
                     <h2>FORWARD ▶ TOGETHER</h2>
                     <h3>2026-2030 STRATEGIC PLAN</h3>
                     <a href="#" class="hero-btn">Learn More</a>
                 </div>
-                
-                <div class="carousel-arrow arrow-right">&gt;</div>
             </div>
 
             <div class="side-panels">
@@ -450,7 +425,7 @@
     </div>
 
     <!-- LOGIN MODAL -->
-    <div id="login-modal">
+    <div id="login-modal" class="modal-overlay">
         <div class="login-card">
             <button class="close-modal" onclick="closeLogin()">&times;</button>
             <div class="logo-circle">CCC</div>
@@ -505,6 +480,9 @@
                 <div class="nav-item active" onclick="showSection('classes', this)">
                     <span class="nav-icon">📚</span><span>Classes</span>
                 </div>
+                <div class="nav-item" onclick="showSection('manage-units', this)">
+                    <span class="nav-icon">➕</span><span>Manage Units</span>
+                </div>
                 <div class="nav-item" onclick="showSection('attend-class', this)">
                     <span class="nav-icon">🎓</span><span>Attend Class</span>
                 </div>
@@ -526,50 +504,66 @@
                 <!-- CLASSES SECTION -->
                 <div id="section-classes" class="content-section active">
                     <h1 class="page-heading">My Classes</h1>
-                    <p class="page-subheading">Spring 2027</p>
+                    <p class="page-subheading">Current Semester Schedule</p>
                     <div class="form-card">
                         <table class="class-table">
                             <thead>
                                 <tr>
                                     <th>Course</th>
                                     <th>Title</th>
+                                    <th>Semester</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="course-code">CIS 101</td>
-                                    <td>Intro to Computer Science</td>
-                                    <td><span style="color: #155724; background: #d4edda; padding: 3px 8px; border-radius: 10px; font-size: 11px;">Enrolled</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="course-code">ENG 102</td>
-                                    <td>English Composition II</td>
-                                    <td><span style="color: #155724; background: #d4edda; padding: 3px 8px; border-radius: 10px; font-size: 11px;">Enrolled</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="course-code">MATH 201</td>
-                                    <td>Calculus I</td>
-                                    <td><span style="color: #155724; background: #d4edda; padding: 3px 8px; border-radius: 10px; font-size: 11px;">Enrolled</span></td>
-                                </tr>
+                            <tbody id="enrolled-classes-body">
+                                <!-- Injected via JS -->
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- MANAGE UNITS SECTION -->
+                <div id="section-manage-units" class="content-section">
+                    <h1 class="page-heading">Manage Units</h1>
+                    <p class="page-subheading">Register for new courses or drop existing ones.</p>
+                    
+                    <div class="form-card">
+                        <h3>Add a New Unit</h3>
+                        <form onsubmit="enrollUnit(event)">
+                            <div class="settings-row">
+                                <div class="settings-group">
+                                    <label>Select Course</label>
+                                    <select id="unit-selector" required>
+                                        <!-- Injected via JS -->
+                                    </select>
+                                </div>
+                                <div class="settings-group">
+                                    <label>Select Semester</label>
+                                    <select id="semester-selector" required>
+                                        <option value="Spring 2026">Spring 2026</option>
+                                        <option value="Fall 2026">Fall 2026</option>
+                                        <option value="Spring 2027" selected>Spring 2027</option>
+                                        <option value="Fall 2027">Fall 2027</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary">Enroll in Unit</button>
+                        </form>
                     </div>
                 </div>
 
                 <!-- ATTEND CLASS SECTION -->
                 <div id="section-attend-class" class="content-section">
                     <h1 class="page-heading">Attend Class</h1>
-                    <p class="page-subheading">Join session & complete quiz.</p>
+                    <p class="page-subheading">Select an enrolled unit to view notes or take the quiz.</p>
 
-                    <!-- Attendance Dashboard Stats -->
                     <div class="stats-container">
                         <div class="stat-box">
-                            <h4>Classes Attended</h4>
+                            <h4>Quizzes Taken</h4>
                             <p id="stat-total-attended">0</p>
                         </div>
                         <div class="stat-box">
-                            <h4>Avg Quiz Score</h4>
+                            <h4>Avg Score</h4>
                             <p id="stat-avg-score">0%</p>
                         </div>
                         <div class="stat-box">
@@ -600,7 +594,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
                         <div>
                             <h1 class="page-heading">Financial Aid</h1>
-                            <p class="page-subheading">AY 2026-2027</p>
+                            <p class="page-subheading">Academic Year 2026-2027</p>
                         </div>
                         <button class="btn-primary" onclick="window.print()">🖨️ PDF</button>
                     </div>
@@ -621,18 +615,7 @@
                     </div>
 
                     <div class="page finance-page">
-                        <div class="finance-header">
-                            <div class="logo-container">
-                                <div style="font-size: 20px; font-weight: bold; color: #0056b3;">CCC</div>
-                                <h1 style="font-size: 16px; margin-left: 10px;">City College</h1>
-                            </div>
-                            <div class="date-section">
-                                <strong>Date:</strong> <span id="currentDate"></span>
-                            </div>
-                        </div>
-
                         <h1>You have the following Awards</h1>
-
                         <div class="summary-box">
                             <div class="circle-chart">100%</div>
                             <div style="flex: 1;">
@@ -640,17 +623,6 @@
                                 <p style="font-size: 13px; color: #666;">Money you don't have to pay back</p>
                             </div>
                             <div class="summary-amount" id="summary-total">$12,400.00</div>
-                        </div>
-
-                        <div class="award-list">
-                            <div style="padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;">
-                                <span style="font-weight: 600;">CCC Grant</span>
-                                <span>$11,600.00</span>
-                            </div>
-                            <div style="padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;">
-                                <span style="font-weight: 600;">Pell Grant</span>
-                                <span>$600.00</span>
-                            </div>
                         </div>
 
                         <div class="total-section">
@@ -703,7 +675,6 @@
                 <!-- TRANSCRIPTS SECTION -->
                 <div id="section-transcripts" class="content-section">
                     <h1 class="page-heading">Transcripts</h1>
-                    <p class="page-subheading">Generate transcript based on submitted quizzes.</p>
                     
                     <div class="form-card">
                         <button class="btn-primary" onclick="generateTranscript()" style="margin-bottom: 20px;">Generate Official Transcript</button>
@@ -740,9 +711,7 @@
                                             <th>Final Grade</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="transcript-body">
-                                        <!-- Injected via JS -->
-                                    </tbody>
+                                    <tbody id="transcript-body"></tbody>
                                 </table>
                             </div>
                             <button class="btn-primary" onclick="window.print()" style="margin-top: 15px;">🖨️ Print Transcript</button>
@@ -758,7 +727,6 @@
                         <h3>Student ID Card Generator</h3>
                         <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Generate a digital copy of your student ID card.</p>
                         
-                        <!-- ID Card Container -->
                         <div id="id-card-container">
                             <div class="id-card-header">
                                 <div class="id-card-logo">CCC</div>
@@ -766,7 +734,6 @@
                             </div>
                             <div class="id-card-body">
                                 <div class="id-card-photo" id="id-card-photo-display">
-                                    <!-- Injected via JS -->
                                     <span style="color: #666; font-size: 10px;">No Photo</span>
                                 </div>
                                 <div class="id-card-info">
@@ -775,7 +742,6 @@
                                     <div>Valid Thru: 05/2027</div>
                                 </div>
                             </div>
-                            <div class="id-card-footer">This card is property of CCC. If found, please return to any campus.</div>
                         </div>
 
                         <div style="display: flex; gap: 10px; margin-top: 15px;">
@@ -834,20 +800,35 @@
         </div>
     </div>
 
+    <!-- NOTES MODAL -->
+    <div id="notes-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #28a745;">
+                <h3 id="notes-title">Course Notes</h3>
+                <button class="close-modal" onclick="closeNotes()" style="color: white; font-size: 20px;">&times;</button>
+            </div>
+            <div class="modal-body" id="notes-body">
+                <!-- Injected -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="closeNotes()">Close</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ATTENDANCE MODAL -->
-    <div id="attendance-modal">
-        <div class="attendance-modal-content">
-            <div class="attendance-header">
+    <div id="attendance-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
                 <div>
-                    <h3 id="modal-course-title">CIS 101</h3>
-                    <p style="margin: 2px 0 0 0; font-size: 11px; opacity: 0.9;">Topic: Hardware</p>
+                    <h3 id="modal-course-title">Course Quiz</h3>
                 </div>
-                <div class="timer-display" id="modal-timer">05:00</div>
+                <div class="timer-display" id="modal-timer">10:00</div>
             </div>
             
-            <div class="attendance-body" id="modal-body"></div>
+            <div class="modal-body" id="modal-body"></div>
 
-            <div class="attendance-footer" id="modal-footer">
+            <div class="modal-footer" id="modal-footer">
                 <button class="btn-secondary" onclick="cancelAttendance()">Cancel</button>
                 <button class="btn-primary" onclick="submitAttendance()">Submit</button>
             </div>
@@ -873,7 +854,7 @@
         const db = getFirestore(app);
 
         let currentEmail = '';
-        let currentData = {}; // Keep a local cache of user data for transcript gen
+        let currentData = {}; 
         const DEFAULT_PASSWORD = 'Range@2025';
         const TIMEOUT_DURATION = 10 * 60 * 1000;
         let idleTimer;
@@ -957,9 +938,76 @@
             }
         });
 
+        // Massive Master Catalog of Units
+        const masterCatalog = [
+            { id: 'CIS101', code: 'CIS 101', title: 'Intro to Computer Science', topic: 'Hardware & Software', credits: 3 },
+            { id: 'CIS102', code: 'CIS 102', title: 'Intro to Programming', topic: 'Python Basics', credits: 3 },
+            { id: 'CIS201', code: 'CIS 201', title: 'Data Structures', topic: 'Arrays and Linked Lists', credits: 4 },
+            { id: 'CIS202', code: 'CIS 202', title: 'Web Development', topic: 'HTML/CSS/JS', credits: 4 },
+            { id: 'CIS250', code: 'CIS 250', title: 'Database Management', topic: 'SQL and Relational Design', credits: 3 },
+            { id: 'ENG101', code: 'ENG 101', title: 'English Composition I', topic: 'Basic Essay Structure', credits: 3 },
+            { id: 'ENG102', code: 'ENG 102', title: 'English Composition II', topic: 'Research & Argumentation', credits: 3 },
+            { id: 'ENG201', code: 'ENG 201', title: 'World Literature', topic: 'Ancient Epics', credits: 3 },
+            { id: 'ENG250', code: 'ENG 250', title: 'Creative Writing', topic: 'Fiction Workshop', credits: 3 },
+            { id: 'MATH118', code: 'MATH 118', title: 'General Education Math', topic: 'Algebra & Statistics', credits: 4 },
+            { id: 'MATH201', code: 'MATH 201', title: 'Calculus I', topic: 'Limits and Derivatives', credits: 4 },
+            { id: 'MATH202', code: 'MATH 202', title: 'Calculus II', topic: 'Integration Techniques', credits: 4 },
+            { id: 'MATH210', code: 'MATH 210', title: 'Discrete Mathematics', topic: 'Logic and Set Theory', credits: 3 },
+            { id: 'HIS105', code: 'HIS 105', title: 'U.S. History to 1877', topic: 'The American Revolution', credits: 3 },
+            { id: 'HIS106', code: 'HIS 106', title: 'U.S. History from 1877', topic: 'Industrialization', credits: 3 },
+            { id: 'HIS201', code: 'HIS 201', title: 'World History I', topic: 'Ancient Civilizations', credits: 3 },
+            { id: 'HIS202', code: 'HIS 202', title: 'World History II', topic: 'The Modern Era', credits: 3 },
+            { id: 'BIO110', code: 'BIO 110', title: 'General Biology', topic: 'Cell Structure', credits: 4 },
+            { id: 'BIO120', code: 'BIO 120', title: 'Anatomy & Physiology', topic: 'Skeletal System', credits: 4 },
+            { id: 'BIO210', code: 'BIO 210', title: 'Microbiology', topic: 'Bacteria and Viruses', credits: 4 },
+            { id: 'CHEM101', code: 'CHEM 101', title: 'General Chemistry', topic: 'Atomic Structure', credits: 4 },
+            { id: 'CHEM102', code: 'CHEM 102', title: 'Organic Chemistry', topic: 'Hydrocarbons', credits: 4 },
+            { id: 'PHY101', code: 'PHY 101', title: 'Physics I', topic: 'Mechanics', credits: 4 },
+            { id: 'PHY102', code: 'PHY 102', title: 'Physics II', topic: 'Electromagnetism', credits: 4 },
+            { id: 'PSY201', code: 'PSY 201', title: 'General Psychology', topic: 'Behavioral Theories', credits: 3 },
+            { id: 'PSY210', code: 'PSY 210', title: 'Developmental Psychology', topic: 'Lifespan Development', credits: 3 },
+            { id: 'SOC101', code: 'SOC 101', title: 'Intro to Sociology', topic: 'Social Structures', credits: 3 },
+            { id: 'POL101', code: 'POL 101', title: 'American Government', topic: 'The Constitution', credits: 3 },
+            { id: 'ECO201', code: 'ECO 201', title: 'Microeconomics', topic: 'Supply and Demand', credits: 3 },
+            { id: 'ECO202', code: 'ECO 202', title: 'Macroeconomics', topic: 'Fiscal Policy', credits: 3 },
+            { id: 'ART101', code: 'ART 101', title: 'Art History', topic: 'Renaissance Art', credits: 3 },
+            { id: 'MUS101', code: 'MUS 101', title: 'Music Appreciation', topic: 'Classical Composers', credits: 3 }
+        ];
+
+        // Question Bank Generator (Generates 35 questions per course dynamically)
+        const quizQuestions = {};
+        masterCatalog.forEach(course => {
+            let qs = [];
+            for (let i = 1; i <= 35; i++) {
+                qs.push({
+                    q: `[${course.code}] Unit Assessment Q${i}: Which of the following best describes a core concept related to ${course.topic}?`,
+                    options: [
+                        `It is a fundamental principle of ${course.topic}.`,
+                        `It is entirely unrelated to ${course.topic}.`,
+                        `It only applies to advanced physics.`,
+                        `None of the above.`
+                    ],
+                    correct: 0 // For demonstration, the first option is always correct
+                });
+            }
+            quizQuestions[course.id] = qs;
+        });
+
+        const courseNotes = {
+            'CIS101': "Week 1: Introduction to hardware components (CPU, RAM, Motherboard). Week 2: Software types (System vs Application). Week 3: Operating Systems overview.",
+            'ENG102': "Week 1: Thesis statement formulation. Week 2: Finding credible academic sources. Week 3: APA vs MLA citation styles.",
+            'MATH201': "Week 1: Understanding limits graphically and algebraically. Week 2: Continuity and the Intermediate Value Theorem. Week 3: Definition of the derivative.",
+            'HIS105': "Week 1: Causes of the American Revolution. Week 2: The Declaration of Independence. Week 3: The Articles of Confederation and its weaknesses."
+        };
+
         async function renderDashboard(email, data) {
             currentEmail = email;
             currentData = data || {};
+            
+            // If first time user, initialize arrays
+            if (!currentData.enrolledUnits) currentData.enrolledUnits = [];
+            if (!currentData.attendance) currentData.attendance = [];
+
             const username = email.split('@')[0];
 
             document.getElementById('homepage').style.display = 'none';
@@ -989,7 +1037,6 @@
                 }
 
                 updateAwardsUI(data.awardsAccepted || false);
-                renderAttendanceHistory(data.attendance || []);
                 updateIDCardUI(data);
             } else {
                 document.getElementById('set-first-name').value = username;
@@ -1000,15 +1047,307 @@
                 document.getElementById('bank-form-container').style.display = 'block';
                 document.getElementById('bank-success-container').style.display = 'none';
                 updateAwardsUI(false);
-                renderAttendanceHistory([]);
                 updateIDCardUI({});
             }
             
+            renderUnitSelector();
+            renderEnrolledClasses();
             renderActiveClasses();
+            renderAttendanceHistory();
+            
             window.showSection('classes', document.querySelector('.nav-item'));
             resetIdleTimer();
         }
 
+        // --- UNIT MANAGEMENT ---
+        function renderUnitSelector() {
+            const select = document.getElementById('unit-selector');
+            select.innerHTML = '<option value="">-- Select a Course --</option>';
+            masterCatalog.forEach(course => {
+                select.innerHTML += `<option value="${course.id}">${course.code} - ${course.title} (${course.credits} Units)</option>`;
+            });
+        }
+
+        window.enrollUnit = async function(event) {
+            event.preventDefault();
+            const courseId = document.getElementById('unit-selector').value;
+            const semester = document.getElementById('semester-selector').value;
+            if (!courseId) return;
+
+            const course = masterCatalog.find(c => c.id === courseId);
+            
+            // Check if already enrolled
+            if (currentData.enrolledUnits.some(u => u.id === courseId && u.semester === semester)) {
+                alert("You are already enrolled in this unit for this semester.");
+                return;
+            }
+
+            const newUnit = { ...course, semester: semester };
+
+            try {
+                await updateDoc(doc(db, "students", currentEmail), {
+                    enrolledUnits: arrayUnion(newUnit)
+                });
+
+                currentData.enrolledUnits.push(newUnit);
+                alert(`Successfully enrolled in ${course.code} for ${semester}!`);
+                renderEnrolledClasses();
+                renderActiveClasses();
+                document.getElementById('unit-selector').value = '';
+            } catch (e) { console.error(e); alert("Error saving to database."); }
+        }
+
+        function renderEnrolledClasses() {
+            const tbody = document.getElementById('enrolled-classes-body');
+            tbody.innerHTML = '';
+            
+            if (currentData.enrolledUnits.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #888;">You are not enrolled in any classes yet. Go to "Manage Units" to register.</td></tr>`;
+                return;
+            }
+
+            currentData.enrolledUnits.forEach(unit => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="course-code">${unit.code}</td>
+                    <td>${unit.title}</td>
+                    <td>${unit.semester}</td>
+                    <td><span style="color: #155724; background: #d4edda; padding: 3px 8px; border-radius: 10px; font-size: 11px;">Enrolled</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- ATTENDANCE & QUIZ LOGIC ---
+        function renderActiveClasses() {
+            const container = document.getElementById('active-classes-list');
+            container.innerHTML = '';
+            
+            if (currentData.enrolledUnits.length === 0) {
+                container.innerHTML = `<p style="color: #666; font-size: 14px;">No active classes. Please register for units first.</p>`;
+                return;
+            }
+
+            currentData.enrolledUnits.forEach(cls => {
+                const card = document.createElement('div');
+                card.className = 'attendance-card';
+                card.innerHTML = `
+                    <div class="attendance-card-info">
+                        <h4>${cls.code}: ${cls.title}</h4>
+                        <p>Topic: ${cls.topic} | ${cls.semester}</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-secondary" onclick="window.viewNotes('${cls.id}')">View Notes</button>
+                        <button class="btn-primary" onclick="window.startAttendance('${cls.id}')">Take Quiz</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.viewNotes = function(courseId) {
+            const course = masterCatalog.find(c => c.id === courseId);
+            document.getElementById('notes-title').textContent = `${course.code} - Study Notes`;
+            document.getElementById('notes-body').innerHTML = `
+                <h4 style="margin-bottom: 10px; color: #0056b3;">Topic: ${course.topic}</h4>
+                <p style="font-size: 14px; line-height: 1.6;">${courseNotes[courseId] || "Comprehensive lecture notes and textbook summaries for this unit will be uploaded by the instructor shortly. Please review the syllabus on the main portal."}</p>
+                <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-left: 4px solid #0056b3;">
+                    <strong>Reminder:</strong> Complete the unit quiz to record your attendance and generate your final transcript grade.
+                </div>
+            `;
+            document.getElementById('notes-modal').style.display = 'flex';
+        }
+
+        window.closeNotes = function() {
+            document.getElementById('notes-modal').style.display = 'none';
+        }
+
+        let currentAttendance = { classId: null, startTime: null, timerInterval: null, elapsedSeconds: 0, timeLimitSeconds: 600 }; // 10 mins
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        window.startAttendance = function(classId) {
+            const cls = masterCatalog.find(c => c.id === classId);
+            if (!cls) return;
+            currentAttendance.classId = classId;
+            currentAttendance.startTime = Date.now();
+            currentAttendance.elapsedSeconds = 0;
+
+            document.getElementById('modal-course-title').textContent = `${cls.code}: ${cls.title}`;
+            document.getElementById('modal-timer').textContent = '10:00';
+            document.getElementById('modal-timer').className = 'timer-display';
+            document.getElementById('modal-footer').innerHTML = `
+                <button class="btn-secondary" onclick="window.cancelAttendance()">Cancel</button>
+                <button class="btn-primary" onclick="window.submitAttendance()">Submit</button>
+            `;
+
+            const quizContainer = document.getElementById('modal-body');
+            quizContainer.innerHTML = '';
+            
+            let allQuestions = quizQuestions[classId] || [];
+            // Randomly select 10 questions from the 35+ pool
+            let shuffledPool = shuffleArray([...allQuestions]);
+            let selectedQuestions = shuffledPool.slice(0, 10);
+            
+            currentAttendance.questionsUsed = selectedQuestions;
+
+            selectedQuestions.forEach((q, index) => {
+                const block = document.createElement('div');
+                block.className = 'question-block';
+                block.innerHTML = `<p>${index + 1}. ${q.q}</p>`;
+                q.options.forEach((opt, optIndex) => {
+                    const label = document.createElement('label');
+                    label.className = 'option-label';
+                    label.innerHTML = `<input type="radio" name="q${index}" value="${optIndex}"> ${opt}`;
+                    block.appendChild(label);
+                });
+                quizContainer.appendChild(block);
+            });
+
+            const timerDisplay = document.getElementById('modal-timer');
+            currentAttendance.timerInterval = setInterval(() => {
+                currentAttendance.elapsedSeconds++;
+                const remaining = currentAttendance.timeLimitSeconds - currentAttendance.elapsedSeconds;
+                
+                if (remaining >= 0) {
+                    const mins = Math.floor(remaining / 60).toString().padStart(2, '0');
+                    const secs = (remaining % 60).toString().padStart(2, '0');
+                    timerDisplay.textContent = `${mins}:${secs}`;
+                    if (remaining <= 60) timerDisplay.classList.add('danger');
+                } else {
+                    clearInterval(currentAttendance.timerInterval);
+                    alert('Time limit reached! Submitting...');
+                    window.submitAttendance();
+                }
+            }, 1000);
+
+            document.getElementById('attendance-modal').style.display = 'flex';
+        }
+
+        window.cancelAttendance = function() {
+            clearInterval(currentAttendance.timerInterval);
+            document.getElementById('attendance-modal').style.display = 'none';
+            currentAttendance.classId = null;
+        }
+
+        window.submitAttendance = async function() {
+            if (!currentEmail) return;
+            clearInterval(currentAttendance.timerInterval);
+            
+            const classId = currentAttendance.classId;
+            const cls = masterCatalog.find(c => c.id === classId);
+            const questions = currentAttendance.questionsUsed || [];
+            
+            let score = 0;
+            let answeredAll = true;
+            let answersGiven = [];
+
+            questions.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selected) {
+                    const val = parseInt(selected.value);
+                    answersGiven.push({ questionIndex: index, selectedOption: val });
+                    if (val === q.correct) score++;
+                } else {
+                    answeredAll = false;
+                    answersGiven.push({ questionIndex: index, selectedOption: null });
+                }
+            });
+
+            if (!answeredAll && currentAttendance.elapsedSeconds < currentAttendance.timeLimitSeconds) {
+                if(!confirm('You have not answered all questions. Submit anyway?')) {
+                    currentAttendance.timerInterval = setInterval(() => {}, 1000);
+                    return;
+                }
+            }
+
+            const timeSpentMins = Math.floor(currentAttendance.elapsedSeconds / 60);
+            const timeSpentSecs = currentAttendance.elapsedSeconds % 60;
+            const timeString = `${timeSpentMins}m ${timeSpentSecs}s`;
+
+            const record = {
+                date: new Date().toLocaleDateString('en-US'),
+                time: new Date().toLocaleTimeString('en-US'),
+                classCode: cls.code,
+                className: cls.title,
+                timeAttended: timeString,
+                score: `${score}/${questions.length}`,
+                percentage: Math.round((score / questions.length) * 100),
+                answersGiven: answersGiven
+            };
+
+            try {
+                await updateDoc(doc(db, "students", currentEmail), {
+                    attendance: arrayUnion(record)
+                });
+
+                currentData.attendance.unshift(record);
+
+                document.getElementById('modal-body').innerHTML = `
+                    <div class="result-view">
+                        <h2>Recorded!</h2>
+                        <div class="score-circle">${record.percentage}%</div>
+                        <p style="font-weight: bold;">Score: ${record.score}</p>
+                        <p style="font-size: 13px;">Time: ${record.timeAttended}</p>
+                    </div>
+                `;
+                document.getElementById('modal-footer').innerHTML = `
+                    <button class="btn-primary" onclick="window.closeResultAndRefresh()">Done</button>
+                `;
+
+                renderAttendanceHistory();
+
+            } catch (e) { console.error("Error saving: ", e); }
+        }
+
+        window.closeResultAndRefresh = function() {
+            document.getElementById('attendance-modal').style.display = 'none';
+            currentAttendance.classId = null;
+        }
+
+        function renderAttendanceHistory() {
+            const history = currentData.attendance || [];
+            const tbody = document.getElementById('attendance-history-body');
+            tbody.innerHTML = '';
+            
+            const totalClasses = history.length;
+            let totalScore = 0;
+            history.forEach(r => totalScore += r.percentage);
+            const avgScore = totalClasses > 0 ? Math.round(totalScore / totalClasses) : 0;
+
+            document.getElementById('stat-total-attended').textContent = totalClasses;
+            document.getElementById('stat-avg-score').textContent = `${avgScore}%`;
+            
+            const standingEl = document.getElementById('stat-standing');
+            if (avgScore >= 80) { standingEl.textContent = 'Excellent'; standingEl.style.color = '#28a745'; }
+            else if (avgScore >= 70) { standingEl.textContent = 'Good'; standingEl.style.color = '#17a2b8'; }
+            else if (avgScore > 0) { standingEl.textContent = 'At Risk'; standingEl.style.color = '#dc3545'; }
+            else { standingEl.textContent = 'N/A'; standingEl.style.color = '#666'; }
+
+            if (history.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: #888;">No records found.</td></tr>`;
+                return;
+            }
+
+            history.slice(0, 5).forEach(rec => {
+                const tr = document.createElement('tr');
+                const statusColor = rec.percentage >= 70 ? 'color: #155724; font-weight: bold;' : 'color: #856404; font-weight: bold;';
+                tr.innerHTML = `
+                    <td>${rec.date}</td>
+                    <td><span class="course-code">${rec.classCode}</span></td>
+                    <td style="${statusColor}">${rec.score}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- OTHER FUNCTIONS (Settings, Transcript, Bank, etc.) ---
         window.saveSettings = async function() {
             if (!currentEmail) return;
             const currentPhoto = document.getElementById('settings-photo-preview').querySelector('img')?.src || null;
@@ -1026,8 +1365,6 @@
             try {
                 await setDoc(doc(db, "students", currentEmail), profileData, { merge: true });
                 if (profileData.studentId) { document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`; }
-                
-                // Update local cache and ID card
                 currentData = { ...currentData, ...profileData };
                 updateIDCardUI(currentData);
             } catch (e) { console.error("Error saving: ", e); }
@@ -1106,7 +1443,6 @@
 
         window.downloadIDCard = function(format) {
             const cardElement = document.getElementById('id-card-container');
-            
             html2canvas(cardElement, { scale: 3, useCORS: true }).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `CCC_Student_ID_${currentEmail.split('@')[0]}.${format}`;
@@ -1122,7 +1458,6 @@
                 return;
             }
 
-            // Group by course and calculate average score
             const courseStats = {};
             history.forEach(rec => {
                 if (!courseStats[rec.classCode]) {
@@ -1187,271 +1522,6 @@
                 summaryTotal.textContent = '$0.00';
                 actionBtn.textContent = 'Accept All Awards';
             }
-        }
-
-        const classesData = [
-            { id: 'CIS101', code: 'CIS 101', title: 'Intro to Computer Science', topic: 'Basic Hardware & Software' },
-            { id: 'ENG102', code: 'ENG 102', title: 'English Composition II', topic: 'Thesis Statements & Structure' },
-            { id: 'MATH201', code: 'MATH 201', title: 'Calculus I', topic: 'Limits and Derivatives' },
-            { id: 'HIS105', code: 'HIS 105', title: 'U.S. History to 1877', topic: 'The American Revolution' }
-        ];
-
-        // Harder, more complex AI-style questions
-        const quizQuestions = {
-            'CIS101': [
-                { q: 'In the context of the OSI model, which layer is responsible for routing packets across different networks based on IP addresses?', options: ['Data Link Layer (Layer 2)', 'Network Layer (Layer 3)', 'Transport Layer (Layer 4)', 'Session Layer (Layer 5)'], correct: 1 },
-                { q: 'Analyze this scenario: A user reports their computer is extremely slow. Task Manager shows 99% disk usage but low CPU. What is the most likely hardware bottleneck?', options: ['Faulty RAM', 'Failing Hard Drive (HDD/SSD)', 'Overheating GPU', 'Inadequate Power Supply'], correct: 1 },
-                { q: 'Which of the following describes the primary function of a DNS server?', options: ['To encrypt web traffic using SSL/TLS', 'To translate human-readable domain names into IP addresses', 'To assign dynamic IP addresses to devices on a local network', 'To filter out malicious network traffic'], correct: 1 },
-                { q: 'What is the time complexity of a standard binary search algorithm on a sorted array of size n?', options: ['O(n)', 'O(n log n)', 'O(log n)', 'O(1)'], correct: 2 },
-                { q: 'In object-oriented programming, what is the term for a subclass providing a specific implementation of a method that is already defined in its superclass?', options: ['Overloading', 'Encapsulation', 'Overriding', 'Abstraction'], correct: 2 }
-            ],
-            'ENG102': [
-                { q: 'When evaluating a source for academic research, what does the "CRAAP" test stand for?', options: ['Currency, Relevance, Authority, Accuracy, Purpose', 'Credibility, Reasoning, Analysis, Argument, Plagiarism', 'Context, Rhetoric, Audience, Argument, Persuasion', 'Citation, Review, Author, Accuracy, Publication'], correct: 0 },
-                { q: 'Which logical fallacy involves attacking the person making the argument rather than the argument itself?', options: ['Straw Man', 'Ad Hominem', 'Slippery Slope', 'False Dilemma'], correct: 1 },
-                { q: 'In academic writing, what is the primary purpose of a "literature review"?', options: ['To summarize the plot of a novel', 'To synthesize existing research and identify gaps in the field', 'To provide a list of all books the author has read', 'To argue a personal opinion without evidence'], correct: 1 },
-                { q: 'Which of the following is an example of a complex sentence?', options: ['I went to the store.', 'I went to the store, and I bought milk.', 'Because I needed milk, I went to the store.', 'Go to the store!'], correct: 2 },
-                { q: 'What is the difference between summarizing and paraphrasing?', options: ['There is no difference', 'Summarizing condenses the main ideas, while paraphrasing rewrites the text in your own words maintaining the original length', 'Paraphrasing requires quotation marks, summarizing does not', 'Summarizing is for academic writing, paraphrasing is for creative writing'], correct: 1 }
-            ],
-            'MATH201': [
-                { q: 'Evaluate the limit: lim (x->0) [sin(3x) / 2x]', options: ['0', '3/2', '2/3', '1'], correct: 1 },
-                { q: 'Using the chain rule, what is the derivative of f(x) = (2x^2 + 1)^4?', options: ['8x(2x^2 + 1)^3', '4(2x^2 + 1)^3', '16x(2x^2 + 1)^4', '8x(2x^2 + 1)^4'], correct: 0 },
-                { q: 'What is the integral of 1/x dx?', options: ['x^2/2 + C', 'ln|x| + C', 'e^x + C', '-1/x^2 + C'], correct: 1 },
-                { q: 'If a function f(x) is continuous on [a, b] and differentiable on (a, b), and f(a) = f(b), which theorem guarantees there is a c in (a, b) where f\'(c) = 0?', options: ['Mean Value Theorem', 'Intermediate Value Theorem', 'Rolle\'s Theorem', 'Fundamental Theorem of Calculus'], correct: 2 },
-                { q: 'What is the derivative of f(x) = x * ln(x)?', options: ['1', 'ln(x)', 'ln(x) + 1', '1/x'], correct: 2 }
-            ],
-            'HIS105': [
-                { q: 'Which of the following was a major consequence of the Stamp Act of 1765?', options: ['It immediately led to the Declaration of Independence', 'It united the colonies in protest and led to the formation of the Stamp Act Congress', 'It ended the French and Indian War', 'It gave the colonies representation in British Parliament'], correct: 1 },
-                { q: 'What was the primary significance of the Battle of Saratoga during the American Revolution?', options: ['It was the last battle of the war', 'It convinced France to formally ally with the American colonies', 'It resulted in the capture of King George III', 'It marked the beginning of the war'], correct: 1 },
-                { q: 'In the context of the Articles of Confederation, what was a major weakness of the central government?', options: ['It had too much power over the states', 'It could not levy taxes or regulate interstate commerce', 'It had a powerful executive branch', 'It created a standing army'], correct: 1 },
-                { q: 'How did the Three-Fifths Compromise impact the political landscape of the United States?', options: ['It abolished slavery in the North', 'It counted enslaved individuals as three-fifths of a person for representation and taxation purposes', 'It gave women the right to vote', 'It established the Supreme Court'], correct: 1 },
-                { q: 'What was the primary cause of the War of 1812?', options: ['British impressment of American sailors and interference with trade', 'The assassination of Alexander Hamilton', 'The acquisition of the Louisiana Territory', 'A dispute over fishing rights in the Atlantic'], correct: 0 }
-            ]
-        };
-
-        let currentAttendance = { classId: null, startTime: null, timerInterval: null, elapsedSeconds: 0, timeLimitSeconds: 300 };
-
-        function renderActiveClasses() {
-            const container = document.getElementById('active-classes-list');
-            container.innerHTML = '';
-            classesData.forEach(cls => {
-                const card = document.createElement('div');
-                card.className = 'attendance-card';
-                card.innerHTML = `
-                    <div class="attendance-card-info">
-                        <h4>${cls.code}: ${cls.title}</h4>
-                        <p>Topic: ${cls.topic}</p>
-                    </div>
-                    <button class="btn-primary" onclick="window.startAttendance('${cls.id}')">Join Quiz</button>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function shuffleArray(array) {
-            for (let i = array.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [array[i], array[j]] = [array[j], array[i]];
-            }
-            return array;
-        }
-
-        window.startAttendance = function(classId) {
-            const cls = classesData.find(c => c.id === classId);
-            if (!cls) return;
-            currentAttendance.classId = classId;
-            currentAttendance.startTime = Date.now();
-            currentAttendance.elapsedSeconds = 0;
-
-            document.getElementById('modal-course-title').textContent = `${cls.code}: ${cls.title}`;
-            document.querySelector('.attendance-header p').textContent = `Topic: ${cls.topic}`;
-            document.getElementById('modal-timer').textContent = '05:00';
-            document.getElementById('modal-timer').className = 'timer-display';
-            document.getElementById('modal-footer').innerHTML = `
-                <button class="btn-secondary" onclick="window.cancelAttendance()">Cancel</button>
-                <button class="btn-primary" onclick="window.submitAttendance()">Submit</button>
-            `;
-
-            const quizContainer = document.getElementById('modal-body');
-            quizContainer.innerHTML = '';
-            
-            let allQuestions = quizQuestions[classId] || [];
-            let shuffledPool = shuffleArray([...allQuestions]);
-            let selectedQuestions = shuffledPool.slice(0, 5);
-            
-            currentAttendance.questionsUsed = selectedQuestions;
-
-            selectedQuestions.forEach((q, index) => {
-                const block = document.createElement('div');
-                block.className = 'question-block';
-                block.innerHTML = `<p>${index + 1}. ${q.q}</p>`;
-                q.options.forEach((opt, optIndex) => {
-                    const label = document.createElement('label');
-                    label.className = 'option-label';
-                    label.innerHTML = `<input type="radio" name="q${index}" value="${optIndex}"> ${opt}`;
-                    block.appendChild(label);
-                });
-                quizContainer.appendChild(block);
-            });
-
-            const timerDisplay = document.getElementById('modal-timer');
-            currentAttendance.timerInterval = setInterval(() => {
-                currentAttendance.elapsedSeconds++;
-                const remaining = currentAttendance.timeLimitSeconds - currentAttendance.elapsedSeconds;
-                
-                if (remaining >= 0) {
-                    const mins = Math.floor(remaining / 60).toString().padStart(2, '0');
-                    const secs = (remaining % 60).toString().padStart(2, '0');
-                    timerDisplay.textContent = `${mins}:${secs}`;
-                    if (remaining <= 60) timerDisplay.classList.add('danger');
-                } else {
-                    clearInterval(currentAttendance.timerInterval);
-                    alert('Time limit reached! Submitting...');
-                    window.submitAttendance();
-                }
-            }, 1000);
-
-            document.getElementById('attendance-modal').style.display = 'flex';
-        }
-
-        window.cancelAttendance = function() {
-            clearInterval(currentAttendance.timerInterval);
-            document.getElementById('attendance-modal').style.display = 'none';
-            currentAttendance.classId = null;
-        }
-
-        window.submitAttendance = async function() {
-            if (!currentEmail) return;
-            clearInterval(currentAttendance.timerInterval);
-            
-            const classId = currentAttendance.classId;
-            const cls = classesData.find(c => c.id === classId);
-            const questions = currentAttendance.questionsUsed || [];
-            
-            let score = 0;
-            let answeredAll = true;
-            let answersGiven = [];
-
-            questions.forEach((q, index) => {
-                const selected = document.querySelector(`input[name="q${index}"]:checked`);
-                if (selected) {
-                    const val = parseInt(selected.value);
-                    answersGiven.push({ questionIndex: index, selectedOption: val });
-                    if (val === q.correct) score++;
-                } else {
-                    answeredAll = false;
-                    answersGiven.push({ questionIndex: index, selectedOption: null });
-                }
-            });
-
-            if (!answeredAll && currentAttendance.elapsedSeconds < currentAttendance.timeLimitSeconds) {
-                if(!confirm('You have not answered all questions. Submit anyway?')) {
-                    currentAttendance.timerInterval = setInterval(() => {}, 1000);
-                    return;
-                }
-            }
-
-            const timeSpentMins = Math.floor(currentAttendance.elapsedSeconds / 60);
-            const timeSpentSecs = currentAttendance.elapsedSeconds % 60;
-            const timeString = `${timeSpentMins}m ${timeSpentSecs}s`;
-
-            const record = {
-                date: new Date().toLocaleDateString('en-US'),
-                time: new Date().toLocaleTimeString('en-US'),
-                classCode: cls.code,
-                className: cls.title,
-                timeAttended: timeString,
-                score: `${score}/${questions.length}`,
-                percentage: Math.round((score / questions.length) * 100),
-                answersGiven: answersGiven
-            };
-
-            try {
-                await updateDoc(doc(db, "students", currentEmail), {
-                    attendance: arrayUnion(record)
-                });
-
-                // Update local cache
-                if (!currentData.attendance) currentData.attendance = [];
-                currentData.attendance.unshift(record);
-
-                document.getElementById('modal-body').innerHTML = `
-                    <div class="result-view">
-                        <h2>Recorded!</h2>
-                        <div class="score-circle">${record.percentage}%</div>
-                        <p style="font-weight: bold;">Score: ${record.score}</p>
-                        <p style="font-size: 13px;">Time: ${record.timeAttended}</p>
-                    </div>
-                `;
-                document.getElementById('modal-footer').innerHTML = `
-                    <button class="btn-primary" onclick="window.closeResultAndRefresh()">Done</button>
-                `;
-
-                renderAttendanceHistory(currentData.attendance);
-
-            } catch (e) {
-                console.error("Error saving: ", e);
-            }
-        }
-
-        window.closeResultAndRefresh = function() {
-            document.getElementById('attendance-modal').style.display = 'none';
-            currentAttendance.classId = null;
-        }
-
-        function renderAttendanceHistory(history) {
-            const tbody = document.getElementById('attendance-history-body');
-            tbody.innerHTML = '';
-            
-            // Update Stats
-            const totalClasses = history.length;
-            let totalScore = 0;
-            history.forEach(r => totalScore += r.percentage);
-            const avgScore = totalClasses > 0 ? Math.round(totalScore / totalClasses) : 0;
-
-            document.getElementById('stat-total-attended').textContent = totalClasses;
-            document.getElementById('stat-avg-score').textContent = `${avgScore}%`;
-            
-            const standingEl = document.getElementById('stat-standing');
-            if (avgScore >= 80) { standingEl.textContent = 'Excellent'; standingEl.style.color = '#28a745'; }
-            else if (avgScore >= 70) { standingEl.textContent = 'Good'; standingEl.style.color = '#17a2b8'; }
-            else if (avgScore > 0) { standingEl.textContent = 'At Risk'; standingEl.style.color = '#dc3545'; }
-            else { standingEl.textContent = 'N/A'; standingEl.style.color = '#666'; }
-
-            if (!history || history.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: #888;">No records found.</td></tr>`;
-                return;
-            }
-
-            history.slice(0, 5).forEach(rec => { // Show only recent 5 in the list
-                const tr = document.createElement('tr');
-                const statusColor = rec.percentage >= 70 ? 'color: #155724; font-weight: bold;' : 'color: #856404; font-weight: bold;';
-                tr.innerHTML = `
-                    <td>${rec.date}</td>
-                    <td><span class="course-code">${rec.classCode}</span></td>
-                    <td style="${statusColor}">${rec.score}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        // Handle Password Change
-        window.changePassword = async function() {
-            if (!currentEmail) return;
-            const currentPw = document.getElementById('current-password').value;
-            const newPw = document.getElementById('new-password').value;
-
-            try {
-                const docRef = doc(db, "students", currentEmail);
-                const docSnap = await getDoc(docRef);
-                const savedPassword = docSnap.exists() && docSnap.data().password ? docSnap.data().password : DEFAULT_PASSWORD;
-
-                if (currentPw !== savedPassword) { alert('Error: Current password is incorrect.'); return; }
-                if (newPw.length < 6) { alert('Error: New password must be at least 6 characters.'); return; }
-
-                await setDoc(docRef, { password: newPw }, { merge: true });
-                document.getElementById('current-password').value = '';
-                document.getElementById('new-password').value = '';
-            } catch (e) { console.error(e); }
         }
     </script>
 </body>
