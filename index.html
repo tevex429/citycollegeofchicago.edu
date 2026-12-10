@@ -1399,14 +1399,21 @@
     </div>
 
     <script>
-        // --- LOCAL STORAGE KEYS ---
-        const STORAGE_KEY_PROFILE = 'ccc_student_profile';
-        const STORAGE_KEY_BANK = 'ccc_bank_account';
-        const STORAGE_KEY_PASSWORD = 'ccc_student_password';
-        const STORAGE_KEY_ATTENDANCE = 'ccc_attendance_records';
+        // --- DYNAMIC STORAGE KEY GENERATOR ---
+        // This ensures every student gets their own isolated data block
+        function getStorageKeys(email) {
+            return {
+                PROFILE: `ccc_profile_${email}`,
+                BANK: `ccc_bank_${email}`,
+                PASSWORD: `ccc_password_${email}`,
+                ATTENDANCE: `ccc_attendance_${email}`,
+                AWARDS: `ccc_awards_${email}`
+            };
+        }
+
         const STORAGE_KEY_AUTH = 'ccc_auth_session';
-        const STORAGE_KEY_AWARDS = 'ccc_awards_state';
         const DEFAULT_PASSWORD = 'Range@2025';
+        let currentStorageKeys = null;
         
         // --- TIMEOUT LOGIC (10 Minutes) ---
         const TIMEOUT_DURATION = 10 * 60 * 1000; // 10 minutes in ms
@@ -1415,7 +1422,7 @@
         function resetIdleTimer() {
             clearTimeout(idleTimer);
             // Only set timer if user is logged in
-            if (localStorage.getItem(STORAGE_KEY_AUTH)) {
+            if (localStorage.getItem(STORAGE_KEY_AUTH) || sessionStorage.getItem(STORAGE_KEY_AUTH)) {
                 idleTimer = setTimeout(logoutDueToInactivity, TIMEOUT_DURATION);
             }
         }
@@ -1468,12 +1475,13 @@
         // --- LOGIN LOGIC & SESSION PERSISTENCE ---
         function validateLogin(event) {
             event.preventDefault();
-            const email = document.getElementById('email').value.trim();
+            const email = document.getElementById('email').value.trim().toLowerCase();
             const password = document.getElementById('password').value;
             const errorMsg = document.getElementById('error-msg');
             const keepSignedIn = document.getElementById('keep-signed-in').checked;
 
-            const savedPassword = localStorage.getItem(STORAGE_KEY_PASSWORD) || DEFAULT_PASSWORD;
+            const keys = getStorageKeys(email);
+            const savedPassword = localStorage.getItem(keys.PASSWORD) || DEFAULT_PASSWORD;
             
             const isValidEmail = email.endsWith('@student.ccc.edu');
             const isValidPassword = (password === savedPassword);
@@ -1483,9 +1491,9 @@
                 
                 // Save Auth Session
                 if (keepSignedIn) {
-                    localStorage.setItem(STORAGE_KEY_AUTH, username);
+                    localStorage.setItem(STORAGE_KEY_AUTH, email);
                 } else {
-                    sessionStorage.setItem(STORAGE_KEY_AUTH, username);
+                    sessionStorage.setItem(STORAGE_KEY_AUTH, email);
                 }
 
                 document.getElementById('homepage').style.display = 'none';
@@ -1493,7 +1501,8 @@
                 document.getElementById('dashboard').style.display = 'flex';
                 errorMsg.style.display = 'none';
                 
-                loadSavedData(username);
+                currentStorageKeys = keys;
+                loadSavedData(username, email);
                 renderAttendanceHistory();
                 showSection('classes', document.querySelector('.nav-item'));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1519,6 +1528,7 @@
             localStorage.removeItem(STORAGE_KEY_AUTH);
             sessionStorage.removeItem(STORAGE_KEY_AUTH);
             clearTimeout(idleTimer);
+            currentStorageKeys = null;
             
             document.getElementById('dashboard').style.display = 'none';
             document.getElementById('homepage').style.display = 'block';
@@ -1529,12 +1539,15 @@
 
         // Auto-login if session exists
         window.addEventListener('load', () => {
-            const activeUser = localStorage.getItem(STORAGE_KEY_AUTH) || sessionStorage.getItem(STORAGE_KEY_AUTH);
-            if (activeUser) {
+            const activeEmail = localStorage.getItem(STORAGE_KEY_AUTH) || sessionStorage.getItem(STORAGE_KEY_AUTH);
+            if (activeEmail) {
+                const username = activeEmail.split('@')[0];
+                currentStorageKeys = getStorageKeys(activeEmail);
+                
                 document.getElementById('homepage').style.display = 'none';
                 document.getElementById('dashboard').style.display = 'flex';
                 
-                loadSavedData(activeUser);
+                loadSavedData(username, activeEmail);
                 renderAttendanceHistory();
                 resetIdleTimer();
             }
@@ -1542,9 +1555,10 @@
 
         // --- FINANCIAL AID LOGIC ---
         function toggleAwards() {
-            let awardsAccepted = localStorage.getItem(STORAGE_KEY_AWARDS) === 'true';
+            if (!currentStorageKeys) return;
+            let awardsAccepted = localStorage.getItem(currentStorageKeys.AWARDS) === 'true';
             awardsAccepted = !awardsAccepted;
-            localStorage.setItem(STORAGE_KEY_AWARDS, awardsAccepted);
+            localStorage.setItem(currentStorageKeys.AWARDS, awardsAccepted);
             updateAwardsUI(awardsAccepted);
         }
 
@@ -1579,12 +1593,12 @@
             }
         }
 
-        // --- DATA PERSISTENCE LOGIC (Cloud Simulation) ---
-        function loadSavedData(username) {
+        // --- DATA PERSISTENCE LOGIC (Per Student) ---
+        function loadSavedData(username, email) {
             document.getElementById('user-name-display').textContent = username;
             
             // Load Profile
-            const savedProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE));
+            const savedProfile = JSON.parse(localStorage.getItem(currentStorageKeys.PROFILE));
             if (savedProfile) {
                 document.getElementById('set-student-id').value = savedProfile.studentId || '';
                 document.getElementById('set-first-name').value = savedProfile.firstName || '';
@@ -1600,11 +1614,20 @@
                     updateProfilePhotoUI(savedProfile.photo);
                 }
             } else {
+                // Default first-time view
+                document.getElementById('set-student-id').value = '';
                 document.getElementById('set-first-name').value = username; 
+                document.getElementById('set-last-name').value = '';
+                document.getElementById('set-email').value = email;
+                document.getElementById('set-phone').value = '';
+                document.getElementById('set-address').value = '';
+                document.getElementById('user-id-display').textContent = 'ID: Not Set';
+                document.getElementById('top-profile-photo').innerHTML = '👤';
+                document.getElementById('settings-photo-preview').innerHTML = '<span id="photo-placeholder-text">No Photo</span>';
             }
 
             // Load Bank Account
-            const savedBank = JSON.parse(localStorage.getItem(STORAGE_KEY_BANK));
+            const savedBank = JSON.parse(localStorage.getItem(currentStorageKeys.BANK));
             if (savedBank) {
                 document.getElementById('bank-form-container').style.display = 'none';
                 document.getElementById('bank-success-container').style.display = 'block';
@@ -1616,11 +1639,13 @@
             }
 
             // Load Financial Aid State
-            const awardsAccepted = localStorage.getItem(STORAGE_KEY_AWARDS) === 'true';
+            const awardsAccepted = localStorage.getItem(currentStorageKeys.AWARDS) === 'true';
             updateAwardsUI(awardsAccepted);
         }
 
         function saveSettings() {
+            if (!currentStorageKeys) return;
+            
             const profileData = {
                 studentId: document.getElementById('set-student-id').value,
                 firstName: document.getElementById('set-first-name').value,
@@ -1631,20 +1656,22 @@
                 photo: document.getElementById('settings-photo-preview').querySelector('img')?.src || null
             };
 
-            localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profileData));
+            localStorage.setItem(currentStorageKeys.PROFILE, JSON.stringify(profileData));
             
             if (profileData.studentId) {
                 document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`;
             }
-            showToast('Settings saved to cloud successfully!');
+            showToast('Settings saved to site successfully!');
         }
 
         function changePassword() {
+            if (!currentStorageKeys) return;
+            
             const currentPw = document.getElementById('current-password').value;
             const newPw = document.getElementById('new-password').value;
             const confirmPw = document.getElementById('confirm-password').value;
 
-            const savedPassword = localStorage.getItem(STORAGE_KEY_PASSWORD) || DEFAULT_PASSWORD;
+            const savedPassword = localStorage.getItem(currentStorageKeys.PASSWORD) || DEFAULT_PASSWORD;
 
             if (currentPw !== savedPassword) {
                 alert('Error: Current password is incorrect.');
@@ -1659,8 +1686,8 @@
                 return;
             }
 
-            localStorage.setItem(STORAGE_KEY_PASSWORD, newPw);
-            showToast('Password updated successfully in the cloud!');
+            localStorage.setItem(currentStorageKeys.PASSWORD, newPw);
+            showToast('Password updated successfully!');
             
             document.getElementById('current-password').value = '';
             document.getElementById('new-password').value = '';
@@ -1669,12 +1696,14 @@
 
         function addBankAccount(event) {
             event.preventDefault();
+            if (!currentStorageKeys) return;
+            
             const bankName = document.getElementById('bank-name').value;
             const accountNum = document.getElementById('account-number').value;
             const last4 = accountNum.slice(-4);
 
             const bankData = { bankName: bankName, last4: last4 };
-            localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(bankData));
+            localStorage.setItem(currentStorageKeys.BANK, JSON.stringify(bankData));
 
             document.getElementById('display-bank-name').textContent = bankName;
             document.getElementById('display-account-last4').textContent = last4;
@@ -1685,12 +1714,13 @@
             document.getElementById('routing-number').value = '';
             document.getElementById('account-number').value = '';
             
-            showToast('Bank account saved to cloud successfully!');
+            showToast('Bank account saved successfully!');
         }
 
         function removeBankAccount() {
-            if(confirm("Are you sure you want to remove your bank account from the cloud?")) {
-                localStorage.removeItem(STORAGE_KEY_BANK);
+            if (!currentStorageKeys) return;
+            if(confirm("Are you sure you want to remove your bank account?")) {
+                localStorage.removeItem(currentStorageKeys.BANK);
                 document.getElementById('bank-form-container').style.display = 'block';
                 document.getElementById('bank-success-container').style.display = 'none';
                 showToast('Bank account removed.');
@@ -1698,6 +1728,8 @@
         }
 
         function previewProfilePhoto(event) {
+            if (!currentStorageKeys) return;
+            
             const file = event.target.files[0];
             if (file) {
                 if (file.size > 2 * 1024 * 1024) {
@@ -1709,10 +1741,10 @@
                     const base64Image = e.target.result;
                     updateProfilePhotoUI(base64Image);
                     
-                    let savedProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE)) || {};
+                    let savedProfile = JSON.parse(localStorage.getItem(currentStorageKeys.PROFILE)) || {};
                     savedProfile.photo = base64Image;
-                    localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(savedProfile));
-                    showToast('Profile photo updated in the cloud!');
+                    localStorage.setItem(currentStorageKeys.PROFILE, JSON.stringify(savedProfile));
+                    showToast('Profile photo updated!');
                 };
                 reader.readAsDataURL(file);
             }
@@ -1846,6 +1878,7 @@
         }
 
         function submitAttendance() {
+            if (!currentStorageKeys) return;
             clearInterval(currentAttendance.timerInterval);
             
             const classId = currentAttendance.classId;
@@ -1876,7 +1909,7 @@
             const timeSpentSecs = currentAttendance.elapsedSeconds % 60;
             const timeString = `${timeSpentMins}m ${timeSpentSecs}s`;
 
-            // Save Record to Cloud (LocalStorage)
+            // Save Record to Student's Cloud Data
             const record = {
                 date: new Date().toLocaleDateString('en-US'),
                 time: new Date().toLocaleTimeString('en-US'),
@@ -1887,9 +1920,9 @@
                 percentage: Math.round((score / questions.length) * 100)
             };
 
-            let history = JSON.parse(localStorage.getItem(STORAGE_KEY_ATTENDANCE)) || [];
+            let history = JSON.parse(localStorage.getItem(currentStorageKeys.ATTENDANCE)) || [];
             history.unshift(record);
-            localStorage.setItem(STORAGE_KEY_ATTENDANCE, JSON.stringify(history));
+            localStorage.setItem(currentStorageKeys.ATTENDANCE, JSON.stringify(history));
 
             // Show Result View in Modal
             document.getElementById('modal-body').innerHTML = `
@@ -1914,13 +1947,15 @@
         }
 
         function renderAttendanceHistory() {
+            if (!currentStorageKeys) return;
+            
             const tbody = document.getElementById('attendance-history-body');
             tbody.innerHTML = '';
             
-            const history = JSON.parse(localStorage.getItem(STORAGE_KEY_ATTENDANCE)) || [];
+            const history = JSON.parse(localStorage.getItem(currentStorageKeys.ATTENDANCE)) || [];
             
             if (history.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #888;">No attendance records found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #888;">No attendance records found for this account.</td></tr>`;
                 return;
             }
 
