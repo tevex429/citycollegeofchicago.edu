@@ -2,12 +2,13 @@
 <html lang="en-US">
 <head>
     <meta charset="UTF-8">
-    <!-- Added viewport tag for mobile sizing -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>City Colleges of Chicago</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@200..700&display=swap" rel="stylesheet">
+    <!-- html2canvas for ID Card Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         /* --- Global Resets & Base --- */
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,7 +31,7 @@
             padding-right: 20px;
             height: 40px;
             font-size: 13px;
-            overflow-x: auto; /* Allows scrolling on tiny screens */
+            overflow-x: auto;
             white-space: nowrap;
         }
         .top-bar-black a {
@@ -100,7 +101,7 @@
         /* Thick Blue Line */
         .blue-line { height: 10px; background-color: #0056b3; width: 100%; }
 
-        /* --- Main Content Area (Hero & Right Side) --- */
+        /* --- Main Content Area --- */
         .content-container {
             display: flex;
             flex-wrap: wrap;
@@ -109,8 +110,6 @@
             padding: 0 20px 120px 20px;
             gap: 20px;
         }
-
-        /* Left Side: Hero Banner */
         .hero-section {
             flex: 1 1 500px;
             position: relative;
@@ -121,222 +120,88 @@
             overflow: hidden;
         }
         .hero-geo-left {
-            position: absolute;
-            left: 0; top: 0; bottom: 0; width: 100px;
-            background-color: #004080;
-            clip-path: polygon(0 0, 100% 20%, 100% 80%, 0 100%);
-            z-index: 1;
+            position: absolute; left: 0; top: 0; bottom: 0; width: 100px;
+            background-color: #004080; clip-path: polygon(0 0, 100% 20%, 100% 80%, 0 100%); z-index: 1;
         }
         .hero-geo-right {
-            position: absolute;
-            right: 0; top: 0; bottom: 0; width: 150px;
-            background-color: #c4d600;
-            clip-path: polygon(0 20%, 100% 50%, 0 80%, 20% 50%);
-            z-index: 1;
+            position: absolute; right: 0; top: 0; bottom: 0; width: 150px;
+            background-color: #c4d600; clip-path: polygon(0 20%, 100% 50%, 0 80%, 20% 50%); z-index: 1;
         }
-        .hero-content {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            text-align: center;
-            padding: 30px;
-        }
-        .hero-content h2 {
-            color: #ffffff;
-            font-size: 32px;
-            font-weight: 900;
-            margin-bottom: 10px;
-            font-family: 'Oswald', sans-serif;
-        }
-        .hero-content h3 {
-            color: #ffffff;
-            font-size: 20px;
-            margin-bottom: 20px;
-        }
-        .hero-btn {
-            background-color: #c4d600;
-            color: #000;
-            padding: 10px 25px;
-            font-weight: bold;
-            font-size: 14px;
-            border: none;
-            cursor: pointer;
-            display: inline-block;
-        }
+        .hero-content { position: relative; z-index: 2; width: 100%; text-align: center; padding: 30px; }
+        .hero-content h2 { color: #ffffff; font-size: 32px; font-weight: 900; margin-bottom: 10px; font-family: 'Oswald', sans-serif; }
+        .hero-content h3 { color: #ffffff; font-size: 20px; margin-bottom: 20px; }
+        .hero-btn { background-color: #c4d600; color: #000; padding: 10px 25px; font-weight: bold; font-size: 14px; border: none; cursor: pointer; display: inline-block; }
 
-        /* Carousel Controls */
-        .carousel-arrow {
-            position: absolute;
-            top: 50%; transform: translateY(-50%);
-            background: rgba(0,0,0,0.6); color: white;
-            width: 35px; height: 35px;
-            display: flex; justify-content: center; align-items: center;
-            font-size: 18px; cursor: pointer; z-index: 3;
-        }
+        .carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.6); color: white; width: 35px; height: 35px; display: flex; justify-content: center; align-items: center; font-size: 18px; cursor: pointer; z-index: 3; }
         .arrow-left { left: 0; }
         .arrow-right { right: 0; }
-        
-        .carousel-dots {
-            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
-            display: flex; flex-direction: column; gap: 6px; z-index: 3;
-        }
-        .dot {
-            width: 10px; height: 10px;
-            background-color: #fff; border: 1px solid #999; cursor: pointer;
-        }
+        .carousel-dots { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+        .dot { width: 10px; height: 10px; background-color: #fff; border: 1px solid #999; cursor: pointer; }
         .dot.active { background-color: #333; }
 
-        /* Right Side: Panels */
-        .side-panels {
-            flex: 1 1 300px;
-            display: flex; flex-direction: column; gap: 15px;
-        }
-        .panel {
-            background-color: #f4f4f4;
-            border-left: 5px solid #0056b3;
-        }
-        .panel-header {
-            background-color: #0056b3; color: white;
-            padding: 12px 15px; font-size: 16px; font-weight: bold;
-        }
-        .panel-content {
-            padding: 15px; font-size: 14px; line-height: 1.5;
-        }
+        .side-panels { flex: 1 1 300px; display: flex; flex-direction: column; gap: 15px; }
+        .panel { background-color: #f4f4f4; border-left: 5px solid #0056b3; }
+        .panel-header { background-color: #0056b3; color: white; padding: 12px 15px; font-size: 16px; font-weight: bold; }
+        .panel-content { padding: 15px; font-size: 14px; line-height: 1.5; }
         .panel-content strong { display: block; margin-bottom: 5px; color: #000; }
-        
-        .panel-accordion {
-            background-color: #0056b3; color: white;
-            padding: 12px 15px; font-size: 16px; font-weight: bold;
-            cursor: pointer; display: flex; align-items: center; gap: 10px;
-        }
+        .panel-accordion { background-color: #0056b3; color: white; padding: 12px 15px; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 10px; }
         .panel-accordion::before { content: "▶"; font-size: 12px; }
 
-        /* --- Footer Sticky Bar --- */
         .footer-bar {
-            position: fixed; bottom: 0; left: 0; width: 100%;
-            background-color: #2a3f5f;
-            display: flex; justify-content: center; align-items: center;
-            padding: 10px 15px; z-index: 100;
+            position: fixed; bottom: 0; left: 0; width: 100%; background-color: #2a3f5f;
+            display: flex; justify-content: center; align-items: center; padding: 10px 15px; z-index: 100;
             box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
         }
-        .footer-inner {
-            display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-            max-width: 1300px; width: 100%; justify-content: center;
-        }
-        .footer-btn-yellow {
-            background-color: #c4d600; color: #000;
-            font-weight: bold; padding: 12px 20px; font-size: 14px;
-            border: none; cursor: pointer; text-align: center;
-        }
-        .footer-btn-blue {
-            background-color: #0056b3; color: #fff;
-            font-weight: bold; padding: 12px 20px; font-size: 14px;
-            border: 1px solid #0056b3; cursor: pointer;
-            text-align: center; flex: 1; min-width: 150px;
-        }
-        .headset-icon {
-            width: 40px; height: 40px; border-radius: 50%;
-            border: 2px solid #fff; display: flex; justify-content: center; align-items: center;
-            color: #fff; font-size: 20px; margin-right: 10px;
-        }
+        .footer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 1300px; width: 100%; justify-content: center; }
+        .footer-btn-yellow { background-color: #c4d600; color: #000; font-weight: bold; padding: 12px 20px; font-size: 14px; border: none; cursor: pointer; text-align: center; }
+        .footer-btn-blue { background-color: #0056b3; color: #fff; font-weight: bold; padding: 12px 20px; font-size: 14px; border: 1px solid #0056b3; cursor: pointer; text-align: center; flex: 1; min-width: 150px; }
+        .headset-icon { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff; display: flex; justify-content: center; align-items: center; color: #fff; font-size: 20px; margin-right: 10px; }
 
         /* =========================================
            LOGIN MODAL
            ========================================= */
-        #login-modal {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0,0,0,0.6); z-index: 1000;
-            justify-content: center; align-items: center; padding: 15px;
-        }
-        .login-card {
-            background-color: #ffffff; width: 100%; max-width: 400px;
-            padding: 30px 25px; border-radius: 8px;
-            position: relative; max-height: 95vh; overflow-y: auto;
-        }
-        .close-modal {
-            position: absolute; top: 15px; right: 15px;
-            font-size: 24px; cursor: pointer; color: #999; background: none; border: none;
-        }
-        .login-card .logo-circle {
-            width: 60px; height: 60px; border-radius: 50%;
-            background-color: #0056b3; color: white;
-            display: flex; justify-content: center; align-items: center;
-            font-weight: 900; font-size: 18px; margin: 0 auto 15px auto;
-        }
+        #login-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
+        .login-card { background-color: #ffffff; width: 100%; max-width: 400px; padding: 30px 25px; border-radius: 8px; position: relative; max-height: 95vh; overflow-y: auto; }
+        .close-modal { position: absolute; top: 15px; right: 15px; font-size: 24px; cursor: pointer; color: #999; background: none; border: none; }
+        .login-card .logo-circle { width: 60px; height: 60px; border-radius: 50%; background-color: #0056b3; color: white; display: flex; justify-content: center; align-items: center; font-weight: 900; font-size: 18px; margin: 0 auto 15px auto; }
         .login-card h1 { text-align: center; font-size: 22px; font-weight: 700; color: #222; margin-bottom: 5px; }
         .login-card .subtitle { text-align: center; font-size: 14px; color: #666; margin-bottom: 20px; }
         .form-group { margin-bottom: 15px; position: relative; }
         .form-group label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 5px; }
-        .form-group input {
-            width: 100%; padding: 10px 12px; border: 1px solid #ccc;
-            border-radius: 5px; font-size: 14px;
-        }
+        .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
         .password-wrapper { position: relative; }
         .password-wrapper input { padding-right: 40px; }
-        .eye-icon {
-            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-            cursor: pointer; color: #888; background: none; border: none;
-        }
+        .eye-icon { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #888; background: none; border: none; }
         .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 15px 0; font-size: 13px; }
-        .signin-btn {
-            width: 100%; padding: 12px; background-color: #0056b3; color: white;
-            border: none; border-radius: 5px; font-size: 15px; font-weight: 600; cursor: pointer;
-        }
+        .signin-btn { width: 100%; padding: 12px; background-color: #0056b3; color: white; border: none; border-radius: 5px; font-size: 15px; font-weight: 600; cursor: pointer; }
         .forgot-link { display: block; text-align: center; margin-top: 15px; font-size: 13px; }
         .login-card .footer-text { text-align: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee; font-size: 13px; }
-        .error-message {
-            color: #d9534f; background-color: #f8d7da; padding: 8px;
-            border-radius: 5px; margin-bottom: 15px; font-size: 13px; display: none; text-align: center;
-        }
+        .error-message { color: #d9534f; background-color: #f8d7da; padding: 8px; border-radius: 5px; margin-bottom: 15px; font-size: 13px; display: none; text-align: center; }
 
         /* =========================================
-           DASHBOARD LAYOUT & RESPONSIVE DESIGN
+           DASHBOARD LAYOUT
            ========================================= */
-        #dashboard {
-            display: none; min-height: 100vh; flex-direction: column;
-        }
-        .top-bar {
-            background-color: #002b5e; color: white; padding: 10px 20px;
-            display: flex; justify-content: space-between; align-items: center;
-            position: sticky; top: 0; z-index: 100;
-        }
+        #dashboard { display: none; min-height: 100vh; flex-direction: column; }
+        .top-bar { background-color: #002b5e; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
         .top-bar-left { display: flex; align-items: center; gap: 10px; }
-        .top-logo {
-            width: 35px; height: 35px; background-color: white; color: #0056b3;
-            display: flex; justify-content: center; align-items: center;
-            font-weight: 900; font-size: 14px; border-radius: 6px;
-        }
+        .top-logo { width: 35px; height: 35px; background-color: white; color: #0056b3; display: flex; justify-content: center; align-items: center; font-weight: 900; font-size: 14px; border-radius: 6px; }
         .top-title { font-size: 16px; font-weight: 600; }
         .top-bar-right { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-        
         .profile-widget { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); padding: 3px 10px 3px 3px; border-radius: 30px; }
-        .profile-photo-sm {
-            width: 30px; height: 30px; border-radius: 50%; background-color: #fff;
-            display: flex; justify-content: center; align-items: center;
-            color: #0056b3; font-weight: bold; overflow: hidden; border: 2px solid #a8c7eb;
-        }
+        .profile-photo-sm { width: 30px; height: 30px; border-radius: 50%; background-color: #fff; display: flex; justify-content: center; align-items: center; color: #0056b3; font-weight: bold; overflow: hidden; border: 2px solid #a8c7eb; }
         .profile-info-text { display: flex; flex-direction: column; line-height: 1.1; }
         .profile-name { color: #a8c7eb; font-weight: 600; font-size: 12px; }
         .profile-id { color: #fff; font-size: 10px; opacity: 0.8; }
-
-        .logout-btn {
-            background-color: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3);
-            padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 12px;
-        }
+        .logout-btn { background-color: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; }
 
         .dashboard-body { display: flex; flex: 1; }
         
-        /* Desktop Sidebar */
-        .sidebar {
-            width: 230px; background-color: #ffffff; border-right: 1px solid #ddd;
-            padding: 20px 0; flex-shrink: 0;
-        }
+        /* Sidebar Styles */
+        .sidebar { width: 230px; background-color: #ffffff; border-right: 1px solid #ddd; padding: 20px 0; flex-shrink: 0; }
         .sidebar h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #999; padding: 0 20px; margin-bottom: 15px; }
-        .nav-item {
-            display: flex; align-items: center; gap: 10px; padding: 12px 20px;
-            cursor: pointer; font-size: 14px; color: #444; border-left: 4px solid transparent;
-        }
-        .nav-item:hover, .nav-item.active { background-color: #e6f2ff; color: #0056b3; border-left-color: #0056b3; font-weight: 600; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 20px; cursor: pointer; font-size: 14px; color: #444; border-left: 4px solid transparent; margin-bottom: 4px; transition: all 0.2s; }
+        .nav-item:hover { background-color: #f4f8fb; }
+        .nav-item.active { border: 2px solid #0056b3; border-left: 6px solid #0056b3; background-color: #e6f2ff; color: #0056b3; font-weight: 700; border-radius: 4px; }
 
         .main-content { flex: 1; padding: 25px; background-color: #f4f6f9; overflow-x: hidden; }
         .content-section { display: none; }
@@ -345,11 +210,9 @@
         .page-heading { font-size: 22px; font-weight: 700; color: #002b5e; margin-bottom: 5px; }
         .page-subheading { font-size: 14px; color: #666; margin-bottom: 20px; }
 
-        /* Tables inside dashboard */
+        /* Tables */
         .class-table, .attendance-history-table { width: 100%; border-collapse: collapse; overflow-x: auto; display: block; }
-        .class-table th, .class-table td, .attendance-history-table th, .attendance-history-table td {
-            padding: 10px; font-size: 13px; text-align: left; border-bottom: 1px solid #eee;
-        }
+        .class-table th, .class-table td, .attendance-history-table th, .attendance-history-table td { padding: 10px; font-size: 13px; text-align: left; border-bottom: 1px solid #eee; }
         .class-table th { background-color: #f9f9f9; color: #888; text-transform: uppercase; font-size: 11px; }
         
         /* Forms */
@@ -365,27 +228,19 @@
         .btn-secondary { background-color: #fff; color: #0056b3; border: 1px solid #0056b3; }
         .btn-danger { background-color: #fff; color: #dc3545; border: 1px solid #dc3545; }
 
+        /* Stats Dashboard for Attendance */
+        .stats-container { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .stat-box { background: white; border-radius: 8px; padding: 15px; flex: 1 1 150px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; border-top: 4px solid #0056b3; }
+        .stat-box h4 { font-size: 12px; color: #666; text-transform: uppercase; margin-bottom: 5px; }
+        .stat-box p { font-size: 24px; font-weight: bold; color: #002b5e; }
+
         /* Profile Photo */
         .photo-upload-row { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
-        .profile-photo-lg {
-            width: 80px; height: 80px; border-radius: 50%; background-color: #eee;
-            border: 2px dashed #ccc; display: flex; justify-content: center; align-items: center;
-            overflow: hidden;
-        }
+        .profile-photo-lg { width: 80px; height: 80px; border-radius: 50%; background-color: #eee; border: 2px dashed #ccc; display: flex; justify-content: center; align-items: center; overflow: hidden; }
         .profile-photo-lg img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* Financial Aid & Attendance Cards */
-        .attendance-card {
-            background: white; border: 1px solid #e0e0e0; border-radius: 8px;
-            padding: 15px; display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 10px; flex-wrap: wrap; gap: 10px;
-        }
-        .attendance-card-info h4 { font-size: 16px; color: #002b5e; }
-        .attendance-card-info p { font-size: 13px; color: #666; }
-
+        /* Financial Aid */
         .disbursement-banner { background-color: #fff3cd; color: #856404; padding: 12px; border-left: 4px solid #ffc107; border-radius: 4px; margin-bottom: 20px; font-size: 14px; }
-        
-        /* Financial Aid Print Pages (Scaled for mobile) */
         .page { background-color: #ffffff; width: 100%; max-width: 800px; margin: 0 auto 30px auto; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 30px; }
         .cover-page { background: linear-gradient(135deg, #002b5e 0%, #0056b3 100%); color: white; min-height: 600px; display: flex; flex-direction: column; justify-content: space-between; }
         .cover-title { font-size: 36px; font-weight: 700; }
@@ -393,14 +248,8 @@
         .circle-chart { width: 70px; height: 70px; border-radius: 50%; border: 6px solid #0056b3; display: flex; justify-content: center; align-items: center; font-weight: bold; color: #0056b3; flex-shrink: 0; }
 
         /* Attendance Modal */
-        #attendance-modal {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; padding: 10px;
-        }
-        .attendance-modal-content {
-            background: white; border-radius: 8px; width: 100%; max-width: 500px;
-            max-height: 95vh; display: flex; flex-direction: column; overflow: hidden;
-        }
+        #attendance-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; padding: 10px; }
+        .attendance-modal-content { background: white; border-radius: 8px; width: 100%; max-width: 500px; max-height: 95vh; display: flex; flex-direction: column; overflow: hidden; }
         .attendance-header { background: #0056b3; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .attendance-header h3 { font-size: 16px; margin: 0; }
         .timer-display { font-family: monospace; font-size: 18px; font-weight: bold; background: rgba(0,0,0,0.2); padding: 4px 10px; border-radius: 4px; }
@@ -410,7 +259,7 @@
         
         .attendance-body { padding: 15px; overflow-y: auto; flex: 1; }
         .question-block { margin-bottom: 20px; }
-        .question-block p { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+        .question-block p { font-size: 14px; font-weight: 600; margin-bottom: 10px; line-height: 1.4; }
         .option-label { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 8px; cursor: pointer; font-size: 14px; }
         .option-label:hover { background-color: #f4f8fb; border-color: #0056b3; }
         
@@ -419,11 +268,36 @@
         .result-view h2 { font-size: 20px; color: #155724; margin-bottom: 10px; }
         .result-view .score-circle { width: 90px; height: 90px; border-radius: 50%; border: 6px solid #28a745; color: #28a745; font-size: 28px; font-weight: bold; display: flex; justify-content: center; align-items: center; margin: 15px auto; }
 
+        /* Student ID Card Styling */
+        #id-card-container {
+            width: 340px; height: 214px; background: linear-gradient(135deg, #002b5e 0%, #0056b3 100%);
+            border-radius: 12px; color: white; padding: 15px; box-sizing: border-box;
+            position: relative; overflow: hidden; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .id-card-header { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 10px; margin-bottom: 10px; }
+        .id-card-logo { font-size: 24px; font-weight: 900; letter-spacing: -1px; }
+        .id-card-school { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+        .id-card-body { display: flex; gap: 15px; align-items: center; }
+        .id-card-photo { width: 70px; height: 70px; border-radius: 8px; background-color: #ccc; border: 2px solid white; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        .id-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+        .id-card-info { font-size: 12px; line-height: 1.5; }
+        .id-card-info strong { display: block; font-size: 14px; text-transform: uppercase; }
+        .id-card-footer { position: absolute; bottom: 10px; left: 15px; font-size: 9px; opacity: 0.7; }
+
+        /* Transcript Styling */
+        .transcript-doc { background: white; padding: 30px; border: 1px solid #ccc; max-width: 800px; margin: 0 auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .transcript-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #0056b3; padding-bottom: 15px; margin-bottom: 20px; }
+        .transcript-logo { font-size: 28px; font-weight: 900; color: #0056b3; font-family: 'Bebas Neue', sans-serif; line-height: 1; }
+        .transcript-school-name { font-size: 12px; letter-spacing: 2px; font-weight: bold; color: #333; }
+        .transcript-info-table { width: 100%; margin-bottom: 20px; font-size: 14px; }
+        .transcript-info-table td { padding: 5px 0; }
+        .transcript-grades { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .transcript-grades th, .transcript-grades td { border: 1px solid #ccc; padding: 10px; text-align: left; font-size: 13px; }
+
         /* =========================================
-           MOBILE RESPONSIVE DESIGN (Media Queries)
+           MOBILE RESPONSIVE DESIGN
            ========================================= */
         @media (max-width: 768px) {
-            /* Hide unnecessary desktop items */
             .top-bar-black { display: none; }
             .main-header { padding: 10px; text-align: center; }
             .logo-area h1 { font-size: 28px; }
@@ -440,16 +314,14 @@
             .footer-btn-yellow { width: 100%; font-size: 13px; padding: 10px; }
             .footer-btn-blue { min-width: 100%; font-size: 13px; padding: 10px; }
             .headset-icon { display: none; }
-            .content-container { padding-bottom: 200px; } /* Space for bigger footer */
+            .content-container { padding-bottom: 200px; }
 
-            /* Dashboard Mobile Adjustments */
             .top-title { display: none; }
             .profile-info-text { display: none; }
             .profile-widget { padding: 3px; }
             .top-bar-right { gap: 5px; }
             .logout-btn { font-size: 11px; padding: 5px 8px; }
 
-            /* Change Sidebar to Bottom Tab Bar */
             .dashboard-body { flex-direction: column; }
             .sidebar {
                 width: 100%; border-right: none; border-top: 1px solid #ddd;
@@ -460,23 +332,20 @@
             .sidebar h3 { display: none; }
             .nav-item {
                 flex-direction: column; padding: 8px 5px; font-size: 10px;
-                border-left: none; text-align: center; gap: 4px;
+                border-left: none; text-align: center; gap: 4px; margin-bottom: 0;
             }
-            .nav-item.active { background-color: transparent; color: #0056b3; border-bottom: 3px solid #0056b3; }
+            .nav-item.active { background-color: transparent; color: #0056b3; border: none; border-bottom: 3px solid #0056b3; border-radius: 0; }
             .nav-icon { font-size: 20px; }
 
-            /* Main Content scaling */
             .main-content { padding: 15px; padding-bottom: 80px; }
             .page-heading { font-size: 20px; }
             .page-subheading { font-size: 13px; }
             
-            /* Forms and Tables */
             .form-card { padding: 15px; }
             .settings-row { flex-direction: column; gap: 10px; }
             .settings-group { flex: 1 1 100%; }
             .class-table, .attendance-history-table { display: block; overflow-x: auto; white-space: nowrap; }
             
-            /* Financial Aid Print Pages */
             .page { padding: 20px; box-shadow: none; border: 1px solid #eee; margin-bottom: 15px; }
             .cover-page { min-height: 400px; padding: 20px; }
             .cover-title { font-size: 26px; }
@@ -486,8 +355,8 @@
             .date-section { text-align: left; }
             .summary-amount { font-size: 22px; }
             
-            /* Quiz Modal */
             .attendance-modal-content { max-height: 90vh; }
+            #id-card-container { width: 100%; max-width: 340px; }
         }
     </style>
 </head>
@@ -637,16 +506,16 @@
                     <span class="nav-icon">📚</span><span>Classes</span>
                 </div>
                 <div class="nav-item" onclick="showSection('attend-class', this)">
-                    <span class="nav-icon">🎓</span><span>Attend</span>
+                    <span class="nav-icon">🎓</span><span>Attend Class</span>
                 </div>
                 <div class="nav-item" onclick="showSection('financial-aid', this)">
-                    <span class="nav-icon">💰</span><span>Fin Aid</span>
+                    <span class="nav-icon">💰</span><span>Financial Aid</span>
                 </div>
                 <div class="nav-item" onclick="showSection('bank-account', this)">
-                    <span class="nav-icon">🏦</span><span>Bank</span>
+                    <span class="nav-icon">🏦</span><span>Bank Account</span>
                 </div>
                 <div class="nav-item" onclick="showSection('transcripts', this)">
-                    <span class="nav-icon">📄</span><span>Grades</span>
+                    <span class="nav-icon">📄</span><span>Transcripts</span>
                 </div>
                 <div class="nav-item" onclick="showSection('settings', this)">
                     <span class="nav-icon">⚙️</span><span>Settings</span>
@@ -693,10 +562,26 @@
                     <h1 class="page-heading">Attend Class</h1>
                     <p class="page-subheading">Join session & complete quiz.</p>
 
+                    <!-- Attendance Dashboard Stats -->
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <h4>Classes Attended</h4>
+                            <p id="stat-total-attended">0</p>
+                        </div>
+                        <div class="stat-box">
+                            <h4>Avg Quiz Score</h4>
+                            <p id="stat-avg-score">0%</p>
+                        </div>
+                        <div class="stat-box">
+                            <h4>Standing</h4>
+                            <p id="stat-standing" style="color: #28a745;">Good</p>
+                        </div>
+                    </div>
+
                     <div class="attendance-list" id="active-classes-list"></div>
 
                     <div class="form-card" style="margin-top: 20px;">
-                        <h3>Attendance History</h3>
+                        <h3>Recent Attendance</h3>
                         <table class="attendance-history-table">
                             <thead>
                                 <tr>
@@ -807,8 +692,9 @@
                     <div id="bank-success-container" class="form-card" style="display: none;">
                         <h3>Confirmed</h3>
                         <div style="background-color: #d4edda; color: #155724; padding: 15px; border-radius: 6px;">
-                            <p style="font-weight: bold; margin-bottom: 5px;">Your funds will be disbursed within five weeks.</p>
-                            <p style="font-size: 13px;">Bank: <span id="display-bank-name"></span> <br> Ending: <span id="display-account-last4"></span></p>
+                            <p style="font-weight: bold; margin-bottom: 5px; font-size: 16px;">Your funds will be disbursed within five weeks.</p>
+                            <p style="font-size: 14px; margin-bottom: 5px;"><strong>Amount to Disburse:</strong> $3,500.00</p>
+                            <p style="font-size: 13px;">Bank: <span id="display-bank-name"></span> <br> Ending: <span id="display-account-last4"></span><br> Date Added: <span id="display-date-added"></span></p>
                         </div>
                         <button class="btn-danger" onclick="removeBankAccount()" style="margin-top: 15px;">Remove Account</button>
                     </div>
@@ -817,17 +703,50 @@
                 <!-- TRANSCRIPTS SECTION -->
                 <div id="section-transcripts" class="content-section">
                     <h1 class="page-heading">Transcripts</h1>
+                    <p class="page-subheading">Generate transcript based on submitted quizzes.</p>
+                    
                     <div class="form-card">
-                        <h3>Unofficial Transcript</h3>
-                        <table class="class-table">
-                            <thead>
-                                <tr><th>Course</th><th>Grade</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr><td>ENG 101</td><td>A</td></tr>
-                                <tr><td>MATH 118</td><td>B+</td></tr>
-                            </tbody>
-                        </table>
+                        <button class="btn-primary" onclick="generateTranscript()" style="margin-bottom: 20px;">Generate Official Transcript</button>
+                        <div id="transcript-output" style="display: none;">
+                            <div class="transcript-doc">
+                                <div class="transcript-header">
+                                    <div>
+                                        <div class="transcript-logo">CITY COLLEGES</div>
+                                        <div class="transcript-school-name">OF CHICAGO</div>
+                                    </div>
+                                    <div style="text-align: right; font-size: 12px;">
+                                        <div>Official Transcript</div>
+                                        <div>Generated: <span id="transcript-date"></span></div>
+                                    </div>
+                                </div>
+                                
+                                <table class="transcript-info-table">
+                                    <tr>
+                                        <td><strong>Student Name:</strong> <span id="transcript-name"></span></td>
+                                        <td><strong>Student ID:</strong> <span id="transcript-id"></span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Email:</strong> <span id="transcript-email"></span></td>
+                                        <td><strong>Program:</strong> General Studies</td>
+                                    </tr>
+                                </table>
+
+                                <table class="transcript-grades">
+                                    <thead>
+                                        <tr>
+                                            <th>Course Code</th>
+                                            <th>Course Title</th>
+                                            <th>Quizzes Taken</th>
+                                            <th>Final Grade</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="transcript-body">
+                                        <!-- Injected via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="btn-primary" onclick="window.print()" style="margin-top: 15px;">🖨️ Print Transcript</button>
+                        </div>
                     </div>
                 </div>
 
@@ -835,6 +754,36 @@
                 <div id="section-settings" class="content-section">
                     <h1 class="page-heading">Settings</h1>
                     
+                    <div class="form-card">
+                        <h3>Student ID Card Generator</h3>
+                        <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Generate a digital copy of your student ID card.</p>
+                        
+                        <!-- ID Card Container -->
+                        <div id="id-card-container">
+                            <div class="id-card-header">
+                                <div class="id-card-logo">CCC</div>
+                                <div class="id-card-school">City Colleges of Chicago</div>
+                            </div>
+                            <div class="id-card-body">
+                                <div class="id-card-photo" id="id-card-photo-display">
+                                    <!-- Injected via JS -->
+                                    <span style="color: #666; font-size: 10px;">No Photo</span>
+                                </div>
+                                <div class="id-card-info">
+                                    <strong id="id-card-name">Student Name</strong>
+                                    <div>ID: <span id="id-card-id">Not Set</span></div>
+                                    <div>Valid Thru: 05/2027</div>
+                                </div>
+                            </div>
+                            <div class="id-card-footer">This card is property of CCC. If found, please return to any campus.</div>
+                        </div>
+
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button class="btn-primary" onclick="downloadIDCard('png')">Download PNG</button>
+                            <button class="btn-primary" onclick="downloadIDCard('jpeg')">Download JPEG</button>
+                        </div>
+                    </div>
+
                     <div class="form-card">
                         <h3>Profile Info</h3>
                         <div class="photo-upload-row">
@@ -878,20 +827,7 @@
                             <textarea id="set-address" rows="2"></textarea>
                         </div>
 
-                        <button class="btn-primary" onclick="saveSettings()">Save Changes</button>
-                    </div>
-
-                    <div class="form-card">
-                        <h3>Password</h3>
-                        <div class="settings-group">
-                            <label>Current Password</label>
-                            <input type="password" id="current-password">
-                        </div>
-                        <div class="settings-group">
-                            <label>New Password</label>
-                            <input type="password" id="new-password">
-                        </div>
-                        <button class="btn-primary" onclick="changePassword()" style="margin-top: 10px;">Update</button>
+                        <button class="btn-primary" onclick="saveSettings()" style="margin-top: 15px;">Save Changes</button>
                     </div>
                 </div>
             </div>
@@ -937,6 +873,7 @@
         const db = getFirestore(app);
 
         let currentEmail = '';
+        let currentData = {}; // Keep a local cache of user data for transcript gen
         const DEFAULT_PASSWORD = 'Range@2025';
         const TIMEOUT_DURATION = 10 * 60 * 1000;
         let idleTimer;
@@ -955,13 +892,8 @@
             document.addEventListener(evt, resetIdleTimer, true);
         });
 
-        window.openLogin = function(event) {
-            if (event) event.preventDefault();
-            document.getElementById('login-modal').style.display = 'flex';
-        }
-        window.closeLogin = function() {
-            document.getElementById('login-modal').style.display = 'none';
-        }
+        window.openLogin = function(event) { if (event) event.preventDefault(); document.getElementById('login-modal').style.display = 'flex'; }
+        window.closeLogin = function() { document.getElementById('login-modal').style.display = 'none'; }
         window.togglePassword = function() {
             const pw = document.getElementById('password');
             const icon = document.getElementById('eye-icon-span');
@@ -985,19 +917,14 @@
             const password = document.getElementById('password').value;
             const errorMsg = document.getElementById('error-msg');
             
-            if (!email.endsWith('@student.ccc.edu')) {
-                errorMsg.style.display = 'block';
-                return false;
-            }
+            if (!email.endsWith('@student.ccc.edu')) { errorMsg.style.display = 'block'; return false; }
 
             try {
                 const docRef = doc(db, "students", email);
                 const docSnap = await getDoc(docRef);
                 
                 let storedPassword = DEFAULT_PASSWORD;
-                if (docSnap.exists() && docSnap.data().password) {
-                    storedPassword = docSnap.data().password;
-                }
+                if (docSnap.exists() && docSnap.data().password) { storedPassword = docSnap.data().password; }
 
                 if (password === storedPassword) {
                     sessionStorage.setItem('ccc_active_user', email);
@@ -1005,22 +932,18 @@
                     errorMsg.style.display = 'none';
                     document.getElementById('email').value = '';
                     document.getElementById('password').value = '';
-                    
                     await renderDashboard(email, docSnap.exists() ? docSnap.data() : null);
                 } else {
                     errorMsg.style.display = 'block';
                 }
-            } catch (e) {
-                console.error("Login error: ", e);
-                alert("Error connecting to database.");
-            }
+            } catch (e) { console.error("Login error: ", e); alert("Error connecting to database."); }
             return false;
         }
 
         window.logout = function() {
             sessionStorage.removeItem('ccc_active_user');
             clearTimeout(idleTimer);
-            currentEmail = '';
+            currentEmail = ''; currentData = {};
             document.getElementById('dashboard').style.display = 'none';
             document.getElementById('homepage').style.display = 'block';
         }
@@ -1036,6 +959,7 @@
 
         async function renderDashboard(email, data) {
             currentEmail = email;
+            currentData = data || {};
             const username = email.split('@')[0];
 
             document.getElementById('homepage').style.display = 'none';
@@ -1058,6 +982,7 @@
                     document.getElementById('bank-success-container').style.display = 'block';
                     document.getElementById('display-bank-name').textContent = data.bankName;
                     document.getElementById('display-account-last4').textContent = data.bankLast4;
+                    document.getElementById('display-date-added').textContent = data.bankDateAdded || 'N/A';
                 } else {
                     document.getElementById('bank-form-container').style.display = 'block';
                     document.getElementById('bank-success-container').style.display = 'none';
@@ -1065,6 +990,7 @@
 
                 updateAwardsUI(data.awardsAccepted || false);
                 renderAttendanceHistory(data.attendance || []);
+                updateIDCardUI(data);
             } else {
                 document.getElementById('set-first-name').value = username;
                 document.getElementById('set-email').value = email;
@@ -1075,6 +1001,7 @@
                 document.getElementById('bank-success-container').style.display = 'none';
                 updateAwardsUI(false);
                 renderAttendanceHistory([]);
+                updateIDCardUI({});
             }
             
             renderActiveClasses();
@@ -1098,29 +1025,12 @@
 
             try {
                 await setDoc(doc(db, "students", currentEmail), profileData, { merge: true });
-                if (profileData.studentId) {
-                    document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`;
-                }
+                if (profileData.studentId) { document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`; }
+                
+                // Update local cache and ID card
+                currentData = { ...currentData, ...profileData };
+                updateIDCardUI(currentData);
             } catch (e) { console.error("Error saving: ", e); }
-        }
-
-        window.changePassword = async function() {
-            if (!currentEmail) return;
-            const currentPw = document.getElementById('current-password').value;
-            const newPw = document.getElementById('new-password').value;
-
-            try {
-                const docRef = doc(db, "students", currentEmail);
-                const docSnap = await getDoc(docRef);
-                const savedPassword = docSnap.exists() && docSnap.data().password ? docSnap.data().password : DEFAULT_PASSWORD;
-
-                if (currentPw !== savedPassword) { alert('Error: Current password is incorrect.'); return; }
-                if (newPw.length < 6) { alert('Error: New password must be at least 6 characters.'); return; }
-
-                await setDoc(docRef, { password: newPw }, { merge: true });
-                document.getElementById('current-password').value = '';
-                document.getElementById('new-password').value = '';
-            } catch (e) { console.error(e); }
         }
 
         window.addBankAccount = async function(event) {
@@ -1129,11 +1039,13 @@
             const bankName = document.getElementById('bank-name').value;
             const accountNum = document.getElementById('account-number').value;
             const last4 = accountNum.slice(-4);
+            const dateAdded = new Date().toLocaleDateString('en-US');
 
             try {
-                await setDoc(doc(db, "students", currentEmail), { bankName: bankName, bankLast4: last4 }, { merge: true });
+                await setDoc(doc(db, "students", currentEmail), { bankName: bankName, bankLast4: last4, bankDateAdded: dateAdded }, { merge: true });
                 document.getElementById('display-bank-name').textContent = bankName;
                 document.getElementById('display-account-last4').textContent = last4;
+                document.getElementById('display-date-added').textContent = dateAdded;
                 document.getElementById('bank-form-container').style.display = 'none';
                 document.getElementById('bank-success-container').style.display = 'block';
                 document.getElementById('bank-name').value = '';
@@ -1146,7 +1058,7 @@
             if (!currentEmail) return;
             if(confirm("Are you sure you want to remove your bank account?")) {
                 try {
-                    await setDoc(doc(db, "students", currentEmail), { bankName: null, bankLast4: null }, { merge: true });
+                    await setDoc(doc(db, "students", currentEmail), { bankName: null, bankLast4: null, bankDateAdded: null }, { merge: true });
                     document.getElementById('bank-form-container').style.display = 'block';
                     document.getElementById('bank-success-container').style.display = 'none';
                 } catch (e) { console.error(e); }
@@ -1157,16 +1069,15 @@
             if (!currentEmail) return;
             const file = event.target.files[0];
             if (file) {
-                if (file.size > 2 * 1024 * 1024) {
-                    alert("File is too large. Please select an image under 2MB.");
-                    return;
-                }
+                if (file.size > 2 * 1024 * 1024) { alert("File is too large. Please select an image under 2MB."); return; }
                 const reader = new FileReader();
                 reader.onload = async function(e) {
                     const base64Image = e.target.result;
                     updateProfilePhotoUI(base64Image);
                     try {
                         await setDoc(doc(db, "students", currentEmail), { photo: base64Image }, { merge: true });
+                        currentData.photo = base64Image;
+                        updateIDCardUI(currentData);
                     } catch (err) { console.error(err); }
                 };
                 reader.readAsDataURL(file);
@@ -1178,6 +1089,76 @@
             preview.innerHTML = `<img src="${base64Image}" alt="Profile Photo">`;
             const topPhoto = document.getElementById('top-profile-photo');
             topPhoto.innerHTML = `<img src="${base64Image}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+        }
+
+        function updateIDCardUI(data) {
+            const name = `${data.firstName || ''} ${data.lastName || ''}`.trim() || 'Student Name';
+            document.getElementById('id-card-name').textContent = name;
+            document.getElementById('id-card-id').textContent = data.studentId || 'Not Set';
+            
+            const photoDiv = document.getElementById('id-card-photo-display');
+            if (data.photo) {
+                photoDiv.innerHTML = `<img src="${data.photo}" alt="ID Photo">`;
+            } else {
+                photoDiv.innerHTML = `<span style="color: #666; font-size: 10px;">No Photo</span>`;
+            }
+        }
+
+        window.downloadIDCard = function(format) {
+            const cardElement = document.getElementById('id-card-container');
+            
+            html2canvas(cardElement, { scale: 3, useCORS: true }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `CCC_Student_ID_${currentEmail.split('@')[0]}.${format}`;
+                link.href = canvas.toDataURL(`image/${format}`, 1.0);
+                link.click();
+            });
+        }
+
+        window.generateTranscript = function() {
+            const history = currentData.attendance || [];
+            if (history.length === 0) {
+                alert("You have not completed any quizzes to generate a transcript.");
+                return;
+            }
+
+            // Group by course and calculate average score
+            const courseStats = {};
+            history.forEach(rec => {
+                if (!courseStats[rec.classCode]) {
+                    courseStats[rec.classCode] = { title: rec.className, totalScore: 0, count: 0 };
+                }
+                courseStats[rec.classCode].totalScore += rec.percentage;
+                courseStats[rec.classCode].count++;
+            });
+
+            const tbody = document.getElementById('transcript-body');
+            tbody.innerHTML = '';
+
+            for (const [code, stats] of Object.entries(courseStats)) {
+                const avg = Math.round(stats.totalScore / stats.count);
+                let letterGrade = 'F';
+                if (avg >= 90) letterGrade = 'A';
+                else if (avg >= 80) letterGrade = 'B';
+                else if (avg >= 70) letterGrade = 'C';
+                else if (avg >= 60) letterGrade = 'D';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${code}</strong></td>
+                    <td>${stats.title}</td>
+                    <td>${stats.count}</td>
+                    <td style="font-weight: bold; color: ${avg >= 70 ? '#155724' : '#dc3545'};">${letterGrade} (${avg}%)</td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            document.getElementById('transcript-name').textContent = `${currentData.firstName || ''} ${currentData.lastName || ''}`.trim() || 'N/A';
+            document.getElementById('transcript-id').textContent = currentData.studentId || 'N/A';
+            document.getElementById('transcript-email').textContent = currentEmail;
+            document.getElementById('transcript-date').textContent = new Date().toLocaleDateString();
+
+            document.getElementById('transcript-output').style.display = 'block';
         }
 
         window.toggleAwards = async function() {
@@ -1215,54 +1196,35 @@
             { id: 'HIS105', code: 'HIS 105', title: 'U.S. History to 1877', topic: 'The American Revolution' }
         ];
 
+        // Harder, more complex AI-style questions
         const quizQuestions = {
             'CIS101': [
-                { q: 'Which of the following is considered hardware?', options: ['Windows 11', 'Microsoft Word', 'CPU', 'Google Chrome'], correct: 2 },
-                { q: 'What does RAM stand for?', options: ['Random Access Memory', 'Read Only Memory', 'Rapid Access Module', 'Run Active Memory'], correct: 0 },
-                { q: 'Which component is known as the "brain" of the computer?', options: ['Hard Drive', 'Processor (CPU)', 'Monitor', 'Keyboard'], correct: 1 },
-                { q: 'What is the binary equivalent of the decimal number 5?', options: ['100', '101', '110', '111'], correct: 1 },
-                { q: 'Which of these is an operating system?', options: ['Python', 'Linux', 'HTML', 'Java'], correct: 1 },
-                { q: 'What does HTTP stand for?', options: ['HyperText Transfer Protocol', 'High Tech Transfer Process', 'Hyperlink Text Transit Program', 'Home Tool Transfer Protocol'], correct: 0 },
-                { q: 'Which storage type is the fastest?', options: ['Hard Disk Drive (HDD)', 'Solid State Drive (SSD)', 'USB Flash Drive', 'CD-ROM'], correct: 1 },
-                { q: 'What is the primary function of a router?', options: ['Store files', 'Direct network traffic', 'Process graphics', 'Cool the CPU'], correct: 1 },
-                { q: 'Which language is primarily used for styling web pages?', options: ['HTML', 'CSS', 'JavaScript', 'SQL'], correct: 1 },
-                { q: 'What does IP stand for in networking?', options: ['Internet Protocol', 'Internal Process', 'Integrated Port', 'Input Parameter'], correct: 0 }
+                { q: 'In the context of the OSI model, which layer is responsible for routing packets across different networks based on IP addresses?', options: ['Data Link Layer (Layer 2)', 'Network Layer (Layer 3)', 'Transport Layer (Layer 4)', 'Session Layer (Layer 5)'], correct: 1 },
+                { q: 'Analyze this scenario: A user reports their computer is extremely slow. Task Manager shows 99% disk usage but low CPU. What is the most likely hardware bottleneck?', options: ['Faulty RAM', 'Failing Hard Drive (HDD/SSD)', 'Overheating GPU', 'Inadequate Power Supply'], correct: 1 },
+                { q: 'Which of the following describes the primary function of a DNS server?', options: ['To encrypt web traffic using SSL/TLS', 'To translate human-readable domain names into IP addresses', 'To assign dynamic IP addresses to devices on a local network', 'To filter out malicious network traffic'], correct: 1 },
+                { q: 'What is the time complexity of a standard binary search algorithm on a sorted array of size n?', options: ['O(n)', 'O(n log n)', 'O(log n)', 'O(1)'], correct: 2 },
+                { q: 'In object-oriented programming, what is the term for a subclass providing a specific implementation of a method that is already defined in its superclass?', options: ['Overloading', 'Encapsulation', 'Overriding', 'Abstraction'], correct: 2 }
             ],
             'ENG102': [
-                { q: 'What is the primary purpose of a thesis statement?', options: ['To provide a summary of the plot', 'To state the main argument of the essay', 'To list all sources used', 'To ask a rhetorical question'], correct: 1 },
-                { q: 'Which of these is a credible source for a research paper?', options: ['A personal blog', 'A peer-reviewed journal article', 'A Wikipedia page', 'A social media post'], correct: 1 },
-                { q: 'What is a "citation"?', options: ['A ticket for bad behavior', 'A reference to a source used in the text', 'A type of thesis statement', 'The title of a book'], correct: 1 },
-                { q: 'Which of the following is an example of a primary source?', options: ['A textbook', 'A diary written by a historical figure', 'A documentary film', 'An encyclopedia entry'], correct: 1 },
-                { q: 'What does MLA stand for?', options: ['Modern Language Association', 'Major Literary Analysis', 'Master Level Argument', 'Meaningful Language Association'], correct: 0 },
-                { q: 'What is "plagiarism"?', options: ['Using someone else\'s work without credit', 'Writing a very long essay', 'Reading a book in public', 'Quoting a source properly'], correct: 0 },
-                { q: 'Which of these is a strong transition word for contrast?', options: ['Furthermore', 'Therefore', 'However', 'Additionally'], correct: 2 },
-                { q: 'What is the purpose of a topic sentence?', options: ['To end the essay', 'To introduce the main idea of a paragraph', 'To provide a citation', 'To ask a question'], correct: 1 },
-                { q: 'In an argumentative essay, what is a "counterargument"?', options: ['A point supporting the thesis', 'An opposing viewpoint', 'A grammar mistake', 'A type of conclusion'], correct: 1 },
-                { q: 'What is the correct format for an in-text citation in APA style?', options: ['(Smith, 2023)', '(Smith 2023)', '(2023, Smith)', '[Smith, 2023]'], correct: 0 }
+                { q: 'When evaluating a source for academic research, what does the "CRAAP" test stand for?', options: ['Currency, Relevance, Authority, Accuracy, Purpose', 'Credibility, Reasoning, Analysis, Argument, Plagiarism', 'Context, Rhetoric, Audience, Argument, Persuasion', 'Citation, Review, Author, Accuracy, Publication'], correct: 0 },
+                { q: 'Which logical fallacy involves attacking the person making the argument rather than the argument itself?', options: ['Straw Man', 'Ad Hominem', 'Slippery Slope', 'False Dilemma'], correct: 1 },
+                { q: 'In academic writing, what is the primary purpose of a "literature review"?', options: ['To summarize the plot of a novel', 'To synthesize existing research and identify gaps in the field', 'To provide a list of all books the author has read', 'To argue a personal opinion without evidence'], correct: 1 },
+                { q: 'Which of the following is an example of a complex sentence?', options: ['I went to the store.', 'I went to the store, and I bought milk.', 'Because I needed milk, I went to the store.', 'Go to the store!'], correct: 2 },
+                { q: 'What is the difference between summarizing and paraphrasing?', options: ['There is no difference', 'Summarizing condenses the main ideas, while paraphrasing rewrites the text in your own words maintaining the original length', 'Paraphrasing requires quotation marks, summarizing does not', 'Summarizing is for academic writing, paraphrasing is for creative writing'], correct: 1 }
             ],
             'MATH201': [
-                { q: 'What is the limit of f(x) = 1/x as x approaches infinity?', options: ['1', '0', 'Infinity', 'Undefined'], correct: 1 },
-                { q: 'What is the derivative of x^2?', options: ['x', '2x', 'x^3/3', '2'], correct: 1 },
-                { q: 'What is the integral of 2x dx?', options: ['x^2 + C', '2x^2 + C', 'x + C', '2 + C'], correct: 0 },
-                { q: 'What is the derivative of sin(x)?', options: ['cos(x)', '-cos(x)', 'sin(x)', '-sin(x)'], correct: 0 },
-                { q: 'What is the derivative of e^x?', options: ['x*e^x', 'e^x', 'ln(x)', '1/x'], correct: 1 },
-                { q: 'What is the limit of (sin x)/x as x approaches 0?', options: ['0', '1', 'Infinity', 'Undefined'], correct: 1 },
-                { q: 'The derivative of a constant is always:', options: ['1', 'The constant itself', '0', 'Infinity'], correct: 2 },
-                { q: 'Which rule is used for differentiating f(x)*g(x)?', options: ['Chain Rule', 'Product Rule', 'Quotient Rule', 'Power Rule'], correct: 1 },
-                { q: 'What is the derivative of ln(x)?', options: ['1/x', 'x', 'e^x', 'ln(x)/x'], correct: 0 },
-                { q: 'What is the slope of the tangent line to y=x^2 at x=3?', options: ['3', '6', '9', '12'], correct: 1 }
+                { q: 'Evaluate the limit: lim (x->0) [sin(3x) / 2x]', options: ['0', '3/2', '2/3', '1'], correct: 1 },
+                { q: 'Using the chain rule, what is the derivative of f(x) = (2x^2 + 1)^4?', options: ['8x(2x^2 + 1)^3', '4(2x^2 + 1)^3', '16x(2x^2 + 1)^4', '8x(2x^2 + 1)^4'], correct: 0 },
+                { q: 'What is the integral of 1/x dx?', options: ['x^2/2 + C', 'ln|x| + C', 'e^x + C', '-1/x^2 + C'], correct: 1 },
+                { q: 'If a function f(x) is continuous on [a, b] and differentiable on (a, b), and f(a) = f(b), which theorem guarantees there is a c in (a, b) where f\'(c) = 0?', options: ['Mean Value Theorem', 'Intermediate Value Theorem', 'Rolle\'s Theorem', 'Fundamental Theorem of Calculus'], correct: 2 },
+                { q: 'What is the derivative of f(x) = x * ln(x)?', options: ['1', 'ln(x)', 'ln(x) + 1', '1/x'], correct: 2 }
             ],
             'HIS105': [
-                { q: 'In what year was the Declaration of Independence signed?', options: ['1776', '1781', '1789', '1765'], correct: 0 },
-                { q: 'Who was the commander-in-chief of the Continental Army?', options: ['Thomas Jefferson', 'John Adams', 'George Washington', 'Benjamin Franklin'], correct: 2 },
-                { q: 'What was the primary cause of the American Revolution?', options: ['Taxation without representation', 'The Civil War', 'The Louisiana Purchase', 'The Boston Tea Party only'], correct: 0 },
-                { q: 'Which document established the first government of the United States?', options: ['The Constitution', 'The Bill of Rights', 'The Articles of Confederation', 'The Declaration of Independence'], correct: 2 },
-                { q: 'Who wrote the Declaration of Independence?', options: ['George Washington', 'Thomas Jefferson', 'Alexander Hamilton', 'James Madison'], correct: 1 },
-                { q: 'What was the Louisiana Purchase?', options: ['A war with France', 'The acquisition of territory from France in 1803', 'A treaty with Spain', 'The purchase of Florida'], correct: 1 },
-                { q: 'What was the significance of the Boston Tea Party?', options: ['It ended the war', 'It was a protest against British taxes', 'It was the first battle of the Revolution', 'It established the US Navy'], correct: 1 },
-                { q: 'Who was the first President of the United States?', options: ['John Adams', 'Thomas Jefferson', 'George Washington', 'Abraham Lincoln'], correct: 2 },
-                { q: 'Which war was fought between the North and South?', options: ['Revolutionary War', 'War of 1812', 'Civil War', 'Spanish-American War'], correct: 2 },
-                { q: 'What was the Monroe Doctrine?', options: ['A warning to European nations against further colonization in the Americas', 'A trade agreement with Britain', 'A declaration of war on Spain', 'A law abolishing slavery'], correct: 0 }
+                { q: 'Which of the following was a major consequence of the Stamp Act of 1765?', options: ['It immediately led to the Declaration of Independence', 'It united the colonies in protest and led to the formation of the Stamp Act Congress', 'It ended the French and Indian War', 'It gave the colonies representation in British Parliament'], correct: 1 },
+                { q: 'What was the primary significance of the Battle of Saratoga during the American Revolution?', options: ['It was the last battle of the war', 'It convinced France to formally ally with the American colonies', 'It resulted in the capture of King George III', 'It marked the beginning of the war'], correct: 1 },
+                { q: 'In the context of the Articles of Confederation, what was a major weakness of the central government?', options: ['It had too much power over the states', 'It could not levy taxes or regulate interstate commerce', 'It had a powerful executive branch', 'It created a standing army'], correct: 1 },
+                { q: 'How did the Three-Fifths Compromise impact the political landscape of the United States?', options: ['It abolished slavery in the North', 'It counted enslaved individuals as three-fifths of a person for representation and taxation purposes', 'It gave women the right to vote', 'It established the Supreme Court'], correct: 1 },
+                { q: 'What was the primary cause of the War of 1812?', options: ['British impressment of American sailors and interference with trade', 'The assassination of Alexander Hamilton', 'The acquisition of the Louisiana Territory', 'A dispute over fishing rights in the Atlantic'], correct: 0 }
             ]
         };
 
@@ -1408,6 +1370,10 @@
                     attendance: arrayUnion(record)
                 });
 
+                // Update local cache
+                if (!currentData.attendance) currentData.attendance = [];
+                currentData.attendance.unshift(record);
+
                 document.getElementById('modal-body').innerHTML = `
                     <div class="result-view">
                         <h2>Recorded!</h2>
@@ -1420,8 +1386,7 @@
                     <button class="btn-primary" onclick="window.closeResultAndRefresh()">Done</button>
                 `;
 
-                const docSnap = await getDoc(doc(db, "students", currentEmail));
-                if (docSnap.exists()) renderAttendanceHistory(docSnap.data().attendance || []);
+                renderAttendanceHistory(currentData.attendance);
 
             } catch (e) {
                 console.error("Error saving: ", e);
@@ -1437,12 +1402,27 @@
             const tbody = document.getElementById('attendance-history-body');
             tbody.innerHTML = '';
             
+            // Update Stats
+            const totalClasses = history.length;
+            let totalScore = 0;
+            history.forEach(r => totalScore += r.percentage);
+            const avgScore = totalClasses > 0 ? Math.round(totalScore / totalClasses) : 0;
+
+            document.getElementById('stat-total-attended').textContent = totalClasses;
+            document.getElementById('stat-avg-score').textContent = `${avgScore}%`;
+            
+            const standingEl = document.getElementById('stat-standing');
+            if (avgScore >= 80) { standingEl.textContent = 'Excellent'; standingEl.style.color = '#28a745'; }
+            else if (avgScore >= 70) { standingEl.textContent = 'Good'; standingEl.style.color = '#17a2b8'; }
+            else if (avgScore > 0) { standingEl.textContent = 'At Risk'; standingEl.style.color = '#dc3545'; }
+            else { standingEl.textContent = 'N/A'; standingEl.style.color = '#666'; }
+
             if (!history || history.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: #888;">No records found.</td></tr>`;
                 return;
             }
 
-            history.forEach(rec => {
+            history.slice(0, 5).forEach(rec => { // Show only recent 5 in the list
                 const tr = document.createElement('tr');
                 const statusColor = rec.percentage >= 70 ? 'color: #155724; font-weight: bold;' : 'color: #856404; font-weight: bold;';
                 tr.innerHTML = `
@@ -1452,6 +1432,26 @@
                 `;
                 tbody.appendChild(tr);
             });
+        }
+
+        // Handle Password Change
+        window.changePassword = async function() {
+            if (!currentEmail) return;
+            const currentPw = document.getElementById('current-password').value;
+            const newPw = document.getElementById('new-password').value;
+
+            try {
+                const docRef = doc(db, "students", currentEmail);
+                const docSnap = await getDoc(docRef);
+                const savedPassword = docSnap.exists() && docSnap.data().password ? docSnap.data().password : DEFAULT_PASSWORD;
+
+                if (currentPw !== savedPassword) { alert('Error: Current password is incorrect.'); return; }
+                if (newPw.length < 6) { alert('Error: New password must be at least 6 characters.'); return; }
+
+                await setDoc(docRef, { password: newPw }, { merge: true });
+                document.getElementById('current-password').value = '';
+                document.getElementById('new-password').value = '';
+            } catch (e) { console.error(e); }
         }
     </script>
 </body>
