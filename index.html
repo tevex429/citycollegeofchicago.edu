@@ -765,16 +765,6 @@
         .result-view p { font-size: 16px; color: #555; margin-bottom: 5px; }
         .result-view .time-spent { font-size: 18px; font-weight: 600; color: #0056b3; margin-top: 15px; }
 
-        /* Toast Notification */
-        #toast {
-            visibility: hidden; min-width: 250px; margin-left: -125px;
-            background-color: #333; color: #fff; text-align: center;
-            border-radius: 5px; padding: 16px; position: fixed;
-            z-index: 3000; left: 50%; bottom: 30px; font-size: 16px;
-            opacity: 0; transition: opacity 0.3s, bottom 0.3s;
-        }
-        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
-
         /* Print */
         @media print {
             body { background-color: white; }
@@ -795,8 +785,6 @@
     </style>
 </head>
 <body>
-
-    <div id="toast">Data saved successfully!</div>
 
     <!-- HOMEPAGE -->
     <div id="homepage">
@@ -1329,7 +1317,7 @@
                             <input type="checkbox" id="sms-notif">
                             <label for="sms-notif">Receive SMS text alerts for urgent updates</label>
                         </div>
-                        <button class="btn-secondary" onclick="showToast('Notification preferences saved!')" style="margin-top: 10px;">Save Preferences</button>
+                        <button class="btn-secondary" onclick="savePreferences()" style="margin-top: 10px;">Save Preferences</button>
                     </div>
                 </div>
 
@@ -1380,13 +1368,7 @@
         const TIMEOUT_DURATION = 10 * 60 * 1000;
         let idleTimer;
 
-        window.showToast = function(message) {
-            const toast = document.getElementById("toast");
-            toast.textContent = message;
-            toast.className = "show";
-            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
-        }
-
+        // Silent operation for cloud saves
         function resetIdleTimer() {
             clearTimeout(idleTimer);
             if (currentEmail) {
@@ -1490,7 +1472,6 @@
             document.getElementById('user-name-display').textContent = username;
             
             if (data) {
-                // Populate Settings / Profile Data
                 document.getElementById('set-student-id').value = data.studentId || '';
                 document.getElementById('set-first-name').value = data.firstName || '';
                 document.getElementById('set-last-name').value = data.lastName || '';
@@ -1501,7 +1482,6 @@
                 if(data.studentId) document.getElementById('user-id-display').textContent = `ID: ${data.studentId}`;
                 if(data.photo) updateProfilePhotoUI(data.photo);
 
-                // Bank Data
                 if (data.bankName) {
                     document.getElementById('bank-form-container').style.display = 'none';
                     document.getElementById('bank-success-container').style.display = 'block';
@@ -1515,7 +1495,6 @@
                 updateAwardsUI(data.awardsAccepted || false);
                 renderAttendanceHistory(data.attendance || []);
             } else {
-                // Defaults for new user
                 document.getElementById('set-first-name').value = username;
                 document.getElementById('set-email').value = email;
                 document.getElementById('user-id-display').textContent = 'ID: Not Set';
@@ -1535,8 +1514,7 @@
         window.saveSettings = async function() {
             if (!currentEmail) return;
             const currentPhoto = document.getElementById('settings-photo-preview').querySelector('img')?.src || null;
-
-            // Grab all profile data to send to Firestore
+            
             const profileData = {
                 studentId: document.getElementById('set-student-id').value,
                 firstName: document.getElementById('set-first-name').value,
@@ -1548,16 +1526,12 @@
             };
 
             try {
-                // Save to Firestore
                 await setDoc(doc(db, "students", currentEmail), profileData, { merge: true });
                 if (profileData.studentId) {
                     document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`;
                 }
-                showToast('All profile data saved to database!');
-            } catch (e) {
-                console.error("Error saving: ", e);
-                alert("Failed to save. Check your connection.");
-            }
+                // Silent save - no toast
+            } catch (e) { console.error("Error saving: ", e); }
         }
 
         window.changePassword = async function() {
@@ -1576,7 +1550,8 @@
                 if (newPw !== confirmPw) { alert('Error: New passwords do not match.'); return; }
 
                 await setDoc(docRef, { password: newPw }, { merge: true });
-                showToast('Password updated successfully in the cloud!');
+                // Silent save
+                
                 document.getElementById('current-password').value = '';
                 document.getElementById('new-password').value = '';
                 document.getElementById('confirm-password').value = '';
@@ -1599,7 +1574,7 @@
                 document.getElementById('bank-name').value = '';
                 document.getElementById('routing-number').value = '';
                 document.getElementById('account-number').value = '';
-                showToast('Bank account saved to cloud!');
+                // Silent save
             } catch (e) { console.error(e); }
         }
 
@@ -1610,7 +1585,6 @@
                     await setDoc(doc(db, "students", currentEmail), { bankName: null, bankLast4: null }, { merge: true });
                     document.getElementById('bank-form-container').style.display = 'block';
                     document.getElementById('bank-success-container').style.display = 'none';
-                    showToast('Bank account removed.');
                 } catch (e) { console.error(e); }
             }
         }
@@ -1629,7 +1603,7 @@
                     updateProfilePhotoUI(base64Image);
                     try {
                         await setDoc(doc(db, "students", currentEmail), { photo: base64Image }, { merge: true });
-                        showToast('Profile photo saved to cloud!');
+                        // Silent save
                     } catch (err) { console.error(err); }
                 };
                 reader.readAsDataURL(file);
@@ -1678,6 +1652,7 @@
             }
         }
 
+        // Expanded Class Data
         const classesData = [
             { id: 'CIS101', code: 'CIS 101', title: 'Intro to Computer Science', topic: 'Basic Hardware & Software' },
             { id: 'ENG102', code: 'ENG 102', title: 'English Composition II', topic: 'Thesis Statements & Structure' },
@@ -1685,23 +1660,55 @@
             { id: 'HIS105', code: 'HIS 105', title: 'U.S. History to 1877', topic: 'The American Revolution' }
         ];
 
+        // Massive Question Pools per Class
         const quizQuestions = {
             'CIS101': [
                 { q: 'Which of the following is considered hardware?', options: ['Windows 11', 'Microsoft Word', 'CPU', 'Google Chrome'], correct: 2 },
                 { q: 'What does RAM stand for?', options: ['Random Access Memory', 'Read Only Memory', 'Rapid Access Module', 'Run Active Memory'], correct: 0 },
-                { q: 'Which component is known as the "brain" of the computer?', options: ['Hard Drive', 'Processor (CPU)', 'Monitor', 'Keyboard'], correct: 1 }
+                { q: 'Which component is known as the "brain" of the computer?', options: ['Hard Drive', 'Processor (CPU)', 'Monitor', 'Keyboard'], correct: 1 },
+                { q: 'What is the binary equivalent of the decimal number 5?', options: ['100', '101', '110', '111'], correct: 1 },
+                { q: 'Which of these is an operating system?', options: ['Python', 'Linux', 'HTML', 'Java'], correct: 1 },
+                { q: 'What does HTTP stand for?', options: ['HyperText Transfer Protocol', 'High Tech Transfer Process', 'Hyperlink Text Transit Program', 'Home Tool Transfer Protocol'], correct: 0 },
+                { q: 'Which storage type is the fastest?', options: ['Hard Disk Drive (HDD)', 'Solid State Drive (SSD)', 'USB Flash Drive', 'CD-ROM'], correct: 1 },
+                { q: 'What is the primary function of a router?', options: ['Store files', 'Direct network traffic', 'Process graphics', 'Cool the CPU'], correct: 1 },
+                { q: 'Which language is primarily used for styling web pages?', options: ['HTML', 'CSS', 'JavaScript', 'SQL'], correct: 1 },
+                { q: 'What does IP stand for in networking?', options: ['Internet Protocol', 'Internal Process', 'Integrated Port', 'Input Parameter'], correct: 0 }
             ],
             'ENG102': [
                 { q: 'What is the primary purpose of a thesis statement?', options: ['To provide a summary of the plot', 'To state the main argument of the essay', 'To list all sources used', 'To ask a rhetorical question'], correct: 1 },
-                { q: 'Which of these is a credible source for a research paper?', options: ['A personal blog', 'A peer-reviewed journal article', 'A Wikipedia page', 'A social media post'], correct: 1 }
+                { q: 'Which of these is a credible source for a research paper?', options: ['A personal blog', 'A peer-reviewed journal article', 'A Wikipedia page', 'A social media post'], correct: 1 },
+                { q: 'What is a "citation"?', options: ['A ticket for bad behavior', 'A reference to a source used in the text', 'A type of thesis statement', 'The title of a book'], correct: 1 },
+                { q: 'Which of the following is an example of a primary source?', options: ['A textbook', 'A diary written by a historical figure', 'A documentary film', 'An encyclopedia entry'], correct: 1 },
+                { q: 'What does MLA stand for?', options: ['Modern Language Association', 'Major Literary Analysis', 'Master Level Argument', 'Meaningful Language Association'], correct: 0 },
+                { q: 'What is "plagiarism"?', options: ['Using someone else\'s work without credit', 'Writing a very long essay', 'Reading a book in public', 'Quoting a source properly'], correct: 0 },
+                { q: 'Which of these is a strong transition word for contrast?', options: ['Furthermore', 'Therefore', 'However', 'Additionally'], correct: 2 },
+                { q: 'What is the purpose of a topic sentence?', options: ['To end the essay', 'To introduce the main idea of a paragraph', 'To provide a citation', 'To ask a question'], correct: 1 },
+                { q: 'In an argumentative essay, what is a "counterargument"?', options: ['A point supporting the thesis', 'An opposing viewpoint', 'A grammar mistake', 'A type of conclusion'], correct: 1 },
+                { q: 'What is the correct format for an in-text citation in APA style?', options: ['(Smith, 2023)', '(Smith 2023)', '(2023, Smith)', '[Smith, 2023]'], correct: 0 }
             ],
             'MATH201': [
                 { q: 'What is the limit of f(x) = 1/x as x approaches infinity?', options: ['1', '0', 'Infinity', 'Undefined'], correct: 1 },
-                { q: 'What is the derivative of x^2?', options: ['x', '2x', 'x^3/3', '2'], correct: 1 }
+                { q: 'What is the derivative of x^2?', options: ['x', '2x', 'x^3/3', '2'], correct: 1 },
+                { q: 'What is the integral of 2x dx?', options: ['x^2 + C', '2x^2 + C', 'x + C', '2 + C'], correct: 0 },
+                { q: 'What is the derivative of sin(x)?', options: ['cos(x)', '-cos(x)', 'sin(x)', '-sin(x)'], correct: 0 },
+                { q: 'What is the derivative of e^x?', options: ['x*e^x', 'e^x', 'ln(x)', '1/x'], correct: 1 },
+                { q: 'What is the limit of (sin x)/x as x approaches 0?', options: ['0', '1', 'Infinity', 'Undefined'], correct: 1 },
+                { q: 'The derivative of a constant is always:', options: ['1', 'The constant itself', '0', 'Infinity'], correct: 2 },
+                { q: 'Which rule is used for differentiating f(x)*g(x)?', options: ['Chain Rule', 'Product Rule', 'Quotient Rule', 'Power Rule'], correct: 1 },
+                { q: 'What is the derivative of ln(x)?', options: ['1/x', 'x', 'e^x', 'ln(x)/x'], correct: 0 },
+                { q: 'What is the slope of the tangent line to y=x^2 at x=3?', options: ['3', '6', '9', '12'], correct: 1 }
             ],
             'HIS105': [
                 { q: 'In what year was the Declaration of Independence signed?', options: ['1776', '1781', '1789', '1765'], correct: 0 },
-                { q: 'Who was the commander-in-chief of the Continental Army?', options: ['Thomas Jefferson', 'John Adams', 'George Washington', 'Benjamin Franklin'], correct: 2 }
+                { q: 'Who was the commander-in-chief of the Continental Army?', options: ['Thomas Jefferson', 'John Adams', 'George Washington', 'Benjamin Franklin'], correct: 2 },
+                { q: 'What was the primary cause of the American Revolution?', options: ['Taxation without representation', 'The Civil War', 'The Louisiana Purchase', 'The Boston Tea Party only'], correct: 0 },
+                { q: 'Which document established the first government of the United States?', options: ['The Constitution', 'The Bill of Rights', 'The Articles of Confederation', 'The Declaration of Independence'], correct: 2 },
+                { q: 'Who wrote the Declaration of Independence?', options: ['George Washington', 'Thomas Jefferson', 'Alexander Hamilton', 'James Madison'], correct: 1 },
+                { q: 'What was the Louisiana Purchase?', options: ['A war with France', 'The acquisition of territory from France in 1803', 'A treaty with Spain', 'The purchase of Florida'], correct: 1 },
+                { q: 'What was the significance of the Boston Tea Party?', options: ['It ended the war', 'It was a protest against British taxes', 'It was the first battle of the Revolution', 'It established the US Navy'], correct: 1 },
+                { q: 'Who was the first President of the United States?', options: ['John Adams', 'Thomas Jefferson', 'George Washington', 'Abraham Lincoln'], correct: 2 },
+                { q: 'Which war was fought between the North and South?', options: ['Revolutionary War', 'War of 1812', 'Civil War', 'Spanish-American War'], correct: 2 },
+                { q: 'What was the Monroe Doctrine?', options: ['A warning to European nations against further colonization in the Americas', 'A trade agreement with Britain', 'A declaration of war on Spain', 'A law abolishing slavery'], correct: 0 }
             ]
         };
 
@@ -1724,6 +1731,14 @@
             });
         }
 
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
         window.startAttendance = function(classId) {
             const cls = classesData.find(c => c.id === classId);
             if (!cls) return;
@@ -1742,9 +1757,16 @@
 
             const quizContainer = document.getElementById('modal-body');
             quizContainer.innerHTML = '';
-            const questions = quizQuestions[classId] || [];
+            
+            // Randomly select 5 questions from the large pool
+            let allQuestions = quizQuestions[classId] || [];
+            let shuffledPool = shuffleArray([...allQuestions]);
+            let selectedQuestions = shuffledPool.slice(0, 5); // Pick 5 random questions
+            
+            // Store selected questions in the current session
+            currentAttendance.questionsUsed = selectedQuestions;
 
-            questions.forEach((q, index) => {
+            selectedQuestions.forEach((q, index) => {
                 const block = document.createElement('div');
                 block.className = 'question-block';
                 block.innerHTML = `<p>${index + 1}. ${q.q}</p>`;
@@ -1790,11 +1812,11 @@
             
             const classId = currentAttendance.classId;
             const cls = classesData.find(c => c.id === classId);
-            const questions = quizQuestions[classId] || [];
+            const questions = currentAttendance.questionsUsed || []; // Use the specific 5 questions asked
             
             let score = 0;
             let answeredAll = true;
-            let answersGiven = []; // Track specific answers
+            let answersGiven = [];
 
             questions.forEach((q, index) => {
                 const selected = document.querySelector(`input[name="q${index}"]:checked`);
@@ -1819,7 +1841,6 @@
             const timeSpentSecs = currentAttendance.elapsedSeconds % 60;
             const timeString = `${timeSpentMins}m ${timeSpentSecs}s`;
 
-            // Include exact answers in the record
             const record = {
                 date: new Date().toLocaleDateString('en-US'),
                 time: new Date().toLocaleTimeString('en-US'),
@@ -1828,11 +1849,10 @@
                 timeAttended: timeString,
                 score: `${score}/${questions.length}`,
                 percentage: Math.round((score / questions.length) * 100),
-                answersGiven: answersGiven // Saved to Firestore array!
+                answersGiven: answersGiven
             };
 
             try {
-                // Save record to cloud
                 await updateDoc(doc(db, "students", currentEmail), {
                     attendance: arrayUnion(record)
                 });
@@ -1850,7 +1870,7 @@
                     <button class="btn-primary" onclick="window.closeResultAndRefresh()">Done</button>
                 `;
 
-                // Reload history to get new additions
+                // Reload history silently
                 const docSnap = await getDoc(doc(db, "students", currentEmail));
                 if (docSnap.exists()) renderAttendanceHistory(docSnap.data().attendance || []);
 
