@@ -439,9 +439,10 @@
 
         .dashboard-body { display: flex; flex: 1; }
         .sidebar {
-            width: 240px; background-color: #ffffff;
+            width: 250px; background-color: #ffffff;
             border-right: 1px solid #ddd;
             padding: 30px 0; min-height: calc(100vh - 72px);
+            flex-shrink: 0;
         }
         .sidebar h3 {
             font-size: 12px; text-transform: uppercase;
@@ -503,7 +504,7 @@
         .status-enrolled { background-color: #d4edda; color: #155724; }
         .status-pending { background-color: #fff3cd; color: #856404; }
 
-        /* Transcript & Settings Forms */
+        /* Transcript & Settings & Bank Forms */
         .form-card {
             background: white; border-radius: 10px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
@@ -529,6 +530,13 @@
             transition: background-color 0.2s;
         }
         .btn-secondary:hover { background-color: #e6f2ff; }
+        .btn-danger {
+            background-color: #fff; color: #dc3545;
+            padding: 10px 20px; border: 1px solid #dc3545; border-radius: 5px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-danger:hover { background-color: #f8d7da; }
 
         /* Financial Aid */
         .disbursement-banner {
@@ -823,6 +831,10 @@
                     <span class="nav-icon">💰</span>
                     <span>Financial Aid</span>
                 </div>
+                <div class="nav-item" onclick="showSection('bank-account', this)">
+                    <span class="nav-icon">🏦</span>
+                    <span>Bank Account</span>
+                </div>
                 <div class="nav-item" onclick="showSection('transcripts', this)">
                     <span class="nav-icon">📄</span>
                     <span>Transcripts</span>
@@ -989,6 +1001,55 @@
                                 Accept All Awards
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- BANK ACCOUNT SECTION -->
+                <div id="section-bank-account" class="content-section">
+                    <h1 class="page-heading">Bank Account Details</h1>
+                    <p class="page-subheading">Manage your direct deposit information for financial aid refunds.</p>
+
+                    <!-- State 1: Account Not Added (Request to Add) -->
+                    <div id="bank-form-container" class="form-card">
+                        <h3>Add Your Bank Account</h3>
+                        <p style="margin-bottom: 20px; font-size: 14px; color: #555;">
+                            You have not added a bank account for direct deposit. Please add your checking account details below to receive your funds.
+                        </p>
+                        <form onsubmit="addBankAccount(event)">
+                            <div class="settings-row">
+                                <div class="settings-group">
+                                    <label for="bank-name">Bank Name</label>
+                                    <input type="text" id="bank-name" placeholder="e.g. Chase, Bank of America" required>
+                                </div>
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-group">
+                                    <label for="routing-number">Routing Number</label>
+                                    <input type="text" id="routing-number" placeholder="9-digit routing number" required pattern="\d{9}" maxlength="9" title="Please enter a 9-digit routing number">
+                                </div>
+                                <div class="settings-group">
+                                    <label for="account-number">Checking Account Number</label>
+                                    <input type="text" id="account-number" placeholder="Enter account number" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary" style="margin-top: 10px;">Save Bank Account</button>
+                        </form>
+                    </div>
+
+                    <!-- State 2: Account Added (Disbursement Message) -->
+                    <div id="bank-success-container" class="form-card" style="display: none;">
+                        <h3>Direct Deposit Confirmed</h3>
+                        <div style="background-color: #d4edda; color: #155724; padding: 20px; border-radius: 8px; border-left: 5px solid #28a745; margin-bottom: 20px;">
+                            <h4 style="margin-bottom: 10px; font-size: 18px;">Account Successfully Added</h4>
+                            <p style="font-size: 16px; font-weight: 600; margin-bottom: 5px;">
+                                Your funds will be disbursed to your student account within five weeks.
+                            </p>
+                            <p style="font-size: 14px;">
+                                Bank: <span id="display-bank-name">Chase</span><br>
+                                Account Ending In: <span id="display-account-last4">1234</span>
+                            </p>
+                        </div>
+                        <button class="btn-danger" onclick="removeBankAccount()">Remove Bank Account</button>
                     </div>
                 </div>
 
@@ -1174,8 +1235,9 @@
             document.getElementById('email').value = '';
             document.getElementById('password').value = '';
             document.getElementById('error-msg').style.display = 'none';
-            // Reset Financial Aid state
+            // Reset states
             resetAwards();
+            removeBankAccount(); // Resets bank form view
         }
 
         // Financial Aid Interactions
@@ -1195,7 +1257,7 @@
             if (awardsAccepted) {
                 statusElements.forEach(el => {
                     el.textContent = 'ACCEPTED';
-                    el.style.color = '#155724'; // Green
+                    el.style.color = '#155724';
                     el.style.fontWeight = 'bold';
                 });
                 totalElement.textContent = '$12,400.00';
@@ -1204,7 +1266,7 @@
             } else {
                 statusElements.forEach(el => {
                     el.textContent = 'PENDING ACCEPTANCE';
-                    el.style.color = '#666'; // Gray
+                    el.style.color = '#666';
                     el.style.fontWeight = 'normal';
                 });
                 totalElement.textContent = '$0.00';
@@ -1230,9 +1292,40 @@
             document.getElementById('accept-decline-btn').textContent = 'Accept All Awards';
         }
 
-        // Initialize awards to pending state on load
+        // Bank Account Interactions
+        let bankAccountAdded = false;
+
+        function addBankAccount(event) {
+            event.preventDefault();
+            const bankName = document.getElementById('bank-name').value;
+            const accountNum = document.getElementById('account-number').value;
+            const last4 = accountNum.slice(-4);
+
+            // Update view
+            document.getElementById('display-bank-name').textContent = bankName;
+            document.getElementById('display-account-last4').textContent = last4;
+
+            document.getElementById('bank-form-container').style.display = 'none';
+            document.getElementById('bank-success-container').style.display = 'block';
+            
+            bankAccountAdded = true;
+            
+            // Clear inputs
+            document.getElementById('bank-name').value = '';
+            document.getElementById('routing-number').value = '';
+            document.getElementById('account-number').value = '';
+        }
+
+        function removeBankAccount() {
+            bankAccountAdded = false;
+            document.getElementById('bank-form-container').style.display = 'block';
+            document.getElementById('bank-success-container').style.display = 'none';
+        }
+
+        // Initialize states on load
         document.addEventListener('DOMContentLoaded', () => {
             resetAwards();
+            removeBankAccount();
         });
     </script>
 
