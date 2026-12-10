@@ -892,20 +892,28 @@
         const date = new Date();
         document.getElementById('currentDate').textContent = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
+        // Enhanced Login with Error Handling
         window.validateLogin = async function(event) {
             event.preventDefault();
             const email = document.getElementById('email').value.trim().toLowerCase();
             const password = document.getElementById('password').value;
             const errorMsg = document.getElementById('error-msg');
             
-            if (!email.endsWith('@student.ccc.edu')) { errorMsg.style.display = 'block'; return false; }
+            if (!email.endsWith('@student.ccc.edu')) { 
+                errorMsg.textContent = "Email must end with @student.ccc.edu";
+                errorMsg.style.display = 'block'; 
+                return false; 
+            }
 
             try {
+                // Try fetching from Firebase
                 const docRef = doc(db, "students", email);
                 const docSnap = await getDoc(docRef);
                 
                 let storedPassword = DEFAULT_PASSWORD;
-                if (docSnap.exists() && docSnap.data().password) { storedPassword = docSnap.data().password; }
+                if (docSnap.exists() && docSnap.data().password) { 
+                    storedPassword = docSnap.data().password; 
+                }
 
                 if (password === storedPassword) {
                     sessionStorage.setItem('ccc_active_user', email);
@@ -915,9 +923,14 @@
                     document.getElementById('password').value = '';
                     await renderDashboard(email, docSnap.exists() ? docSnap.data() : null);
                 } else {
+                    errorMsg.textContent = "Incorrect password.";
                     errorMsg.style.display = 'block';
                 }
-            } catch (e) { console.error("Login error: ", e); alert("Error connecting to database."); }
+            } catch (e) { 
+                console.error("Login error: ", e); 
+                // If the database blocks us, tell the user!
+                alert("Database connection error. Please ensure your Firebase rules are set to 'allow read, write: if true;' for testing.\n\nError: " + e.message); 
+            }
             return false;
         }
 
@@ -932,13 +945,15 @@
         window.addEventListener('load', async () => {
             const activeEmail = sessionStorage.getItem('ccc_active_user');
             if (activeEmail) {
-                const docRef = doc(db, "students", activeEmail);
-                const docSnap = await getDoc(docRef);
-                await renderDashboard(activeEmail, docSnap.exists() ? docSnap.data() : null);
+                try {
+                    const docRef = doc(db, "students", activeEmail);
+                    const docSnap = await getDoc(docRef);
+                    await renderDashboard(activeEmail, docSnap.exists() ? docSnap.data() : null);
+                } catch(e) { console.error("Auto-login failed", e); }
             }
         });
 
-        // Massive Master Catalog of Units
+        // Master Catalog
         const masterCatalog = [
             { id: 'CIS101', code: 'CIS 101', title: 'Intro to Computer Science', topic: 'Hardware & Software', credits: 3 },
             { id: 'CIS102', code: 'CIS 102', title: 'Intro to Programming', topic: 'Python Basics', credits: 3 },
@@ -974,7 +989,7 @@
             { id: 'MUS101', code: 'MUS 101', title: 'Music Appreciation', topic: 'Classical Composers', credits: 3 }
         ];
 
-        // Question Bank Generator (Generates 35 questions per course dynamically)
+        // 35 Questions per course
         const quizQuestions = {};
         masterCatalog.forEach(course => {
             let qs = [];
@@ -987,7 +1002,7 @@
                         `It only applies to advanced physics.`,
                         `None of the above.`
                     ],
-                    correct: 0 // For demonstration, the first option is always correct
+                    correct: 0 
                 });
             }
             quizQuestions[course.id] = qs;
@@ -1004,7 +1019,6 @@
             currentEmail = email;
             currentData = data || {};
             
-            // If first time user, initialize arrays
             if (!currentData.enrolledUnits) currentData.enrolledUnits = [];
             if (!currentData.attendance) currentData.attendance = [];
 
@@ -1059,7 +1073,6 @@
             resetIdleTimer();
         }
 
-        // --- UNIT MANAGEMENT ---
         function renderUnitSelector() {
             const select = document.getElementById('unit-selector');
             select.innerHTML = '<option value="">-- Select a Course --</option>';
@@ -1076,7 +1089,6 @@
 
             const course = masterCatalog.find(c => c.id === courseId);
             
-            // Check if already enrolled
             if (currentData.enrolledUnits.some(u => u.id === courseId && u.semester === semester)) {
                 alert("You are already enrolled in this unit for this semester.");
                 return;
@@ -1094,7 +1106,7 @@
                 renderEnrolledClasses();
                 renderActiveClasses();
                 document.getElementById('unit-selector').value = '';
-            } catch (e) { console.error(e); alert("Error saving to database."); }
+            } catch (e) { console.error(e); alert("Error saving to database. Check your connection."); }
         }
 
         function renderEnrolledClasses() {
@@ -1118,7 +1130,6 @@
             });
         }
 
-        // --- ATTENDANCE & QUIZ LOGIC ---
         function renderActiveClasses() {
             const container = document.getElementById('active-classes-list');
             container.innerHTML = '';
@@ -1162,7 +1173,7 @@
             document.getElementById('notes-modal').style.display = 'none';
         }
 
-        let currentAttendance = { classId: null, startTime: null, timerInterval: null, elapsedSeconds: 0, timeLimitSeconds: 600 }; // 10 mins
+        let currentAttendance = { classId: null, startTime: null, timerInterval: null, elapsedSeconds: 0, timeLimitSeconds: 600 };
 
         function shuffleArray(array) {
             for (let i = array.length - 1; i > 0; i--) {
@@ -1191,7 +1202,6 @@
             quizContainer.innerHTML = '';
             
             let allQuestions = quizQuestions[classId] || [];
-            // Randomly select 10 questions from the 35+ pool
             let shuffledPool = shuffleArray([...allQuestions]);
             let selectedQuestions = shuffledPool.slice(0, 10);
             
@@ -1347,7 +1357,7 @@
             });
         }
 
-        // --- OTHER FUNCTIONS (Settings, Transcript, Bank, etc.) ---
+        // Settings & Bank Functions
         window.saveSettings = async function() {
             if (!currentEmail) return;
             const currentPhoto = document.getElementById('settings-photo-preview').querySelector('img')?.src || null;
@@ -1367,7 +1377,7 @@
                 if (profileData.studentId) { document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`; }
                 currentData = { ...currentData, ...profileData };
                 updateIDCardUI(currentData);
-            } catch (e) { console.error("Error saving: ", e); }
+            } catch (e) { console.error("Error saving: ", e); alert("Database error. Please check your connection."); }
         }
 
         window.addBankAccount = async function(event) {
