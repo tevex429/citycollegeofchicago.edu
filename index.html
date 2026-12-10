@@ -771,6 +771,16 @@
         .result-view p { font-size: 16px; color: #555; margin-bottom: 5px; }
         .result-view .time-spent { font-size: 18px; font-weight: 600; color: #0056b3; margin-top: 15px; }
 
+        /* Toast Notification */
+        #toast {
+            visibility: hidden; min-width: 250px; margin-left: -125px;
+            background-color: #333; color: #fff; text-align: center;
+            border-radius: 5px; padding: 16px; position: fixed;
+            z-index: 3000; left: 50%; bottom: 30px; font-size: 16px;
+            opacity: 0; transition: opacity 0.3s, bottom 0.3s;
+        }
+        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+
         /* Print */
         @media print {
             body { background-color: white; }
@@ -791,6 +801,9 @@
     </style>
 </head>
 <body>
+
+    <!-- Toast Notification -->
+    <div id="toast">Settings saved to cloud successfully!</div>
 
     <!-- ==========================================
          HOMEPAGE (Matches screenshot)
@@ -915,7 +928,7 @@
                     </button>
                 </div>
                 <div class="checkbox-row">
-                    <input type="checkbox" id="keep-signed-in">
+                    <input type="checkbox" id="keep-signed-in" checked>
                     <label for="keep-signed-in">Keep me signed in</label>
                 </div>
                 <button type="submit" class="signin-btn">Sign in</button>
@@ -1353,7 +1366,7 @@
                             <input type="checkbox" id="sms-notif">
                             <label for="sms-notif">Receive SMS text alerts for urgent updates</label>
                         </div>
-                        <button class="btn-secondary" onclick="alert('Notification preferences saved!')" style="margin-top: 10px;">Save Preferences</button>
+                        <button class="btn-secondary" onclick="showToast('Notification preferences saved!')" style="margin-top: 10px;">Save Preferences</button>
                     </div>
                 </div>
 
@@ -1391,7 +1404,39 @@
         const STORAGE_KEY_BANK = 'ccc_bank_account';
         const STORAGE_KEY_PASSWORD = 'ccc_student_password';
         const STORAGE_KEY_ATTENDANCE = 'ccc_attendance_records';
+        const STORAGE_KEY_AUTH = 'ccc_auth_session';
+        const STORAGE_KEY_AWARDS = 'ccc_awards_state';
         const DEFAULT_PASSWORD = 'Range@2025';
+        
+        // --- TIMEOUT LOGIC (10 Minutes) ---
+        const TIMEOUT_DURATION = 10 * 60 * 1000; // 10 minutes in ms
+        let idleTimer;
+
+        function resetIdleTimer() {
+            clearTimeout(idleTimer);
+            // Only set timer if user is logged in
+            if (localStorage.getItem(STORAGE_KEY_AUTH)) {
+                idleTimer = setTimeout(logoutDueToInactivity, TIMEOUT_DURATION);
+            }
+        }
+
+        function logoutDueToInactivity() {
+            alert("Session expired due to 10 minutes of inactivity. You have been logged out.");
+            logout();
+        }
+
+        // Add activity listeners
+        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
+            document.addEventListener(evt, resetIdleTimer, true);
+        });
+
+        // --- TOAST NOTIFICATION ---
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
 
         // Auto-fill today's date
         const date = new Date();
@@ -1420,12 +1465,13 @@
             }
         }
 
-        // --- LOGIN LOGIC ---
+        // --- LOGIN LOGIC & SESSION PERSISTENCE ---
         function validateLogin(event) {
             event.preventDefault();
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             const errorMsg = document.getElementById('error-msg');
+            const keepSignedIn = document.getElementById('keep-signed-in').checked;
 
             const savedPassword = localStorage.getItem(STORAGE_KEY_PASSWORD) || DEFAULT_PASSWORD;
             
@@ -1434,18 +1480,25 @@
 
             if (isValidEmail && isValidPassword) {
                 const username = email.split('@')[0];
-                sessionStorage.setItem('ccc_current_user', username);
+                
+                // Save Auth Session
+                if (keepSignedIn) {
+                    localStorage.setItem(STORAGE_KEY_AUTH, username);
+                } else {
+                    sessionStorage.setItem(STORAGE_KEY_AUTH, username);
+                }
 
                 document.getElementById('homepage').style.display = 'none';
                 document.getElementById('login-modal').style.display = 'none';
                 document.getElementById('dashboard').style.display = 'flex';
-                document.getElementById('user-name-display').textContent = username;
                 errorMsg.style.display = 'none';
                 
-                loadSavedData();
+                loadSavedData(username);
                 renderAttendanceHistory();
                 showSection('classes', document.querySelector('.nav-item'));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                resetIdleTimer(); // Start inactivity timer
             } else {
                 errorMsg.style.display = 'block';
             }
@@ -1463,19 +1516,39 @@
 
         // Logout
         function logout() {
-            sessionStorage.removeItem('ccc_current_user');
+            localStorage.removeItem(STORAGE_KEY_AUTH);
+            sessionStorage.removeItem(STORAGE_KEY_AUTH);
+            clearTimeout(idleTimer);
+            
             document.getElementById('dashboard').style.display = 'none';
             document.getElementById('homepage').style.display = 'block';
             document.getElementById('email').value = '';
             document.getElementById('password').value = '';
             document.getElementById('error-msg').style.display = 'none';
-            resetAwards();
         }
 
+        // Auto-login if session exists
+        window.addEventListener('load', () => {
+            const activeUser = localStorage.getItem(STORAGE_KEY_AUTH) || sessionStorage.getItem(STORAGE_KEY_AUTH);
+            if (activeUser) {
+                document.getElementById('homepage').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'flex';
+                
+                loadSavedData(activeUser);
+                renderAttendanceHistory();
+                resetIdleTimer();
+            }
+        });
+
         // --- FINANCIAL AID LOGIC ---
-        let awardsAccepted = false;
         function toggleAwards() {
+            let awardsAccepted = localStorage.getItem(STORAGE_KEY_AWARDS) === 'true';
             awardsAccepted = !awardsAccepted;
+            localStorage.setItem(STORAGE_KEY_AWARDS, awardsAccepted);
+            updateAwardsUI(awardsAccepted);
+        }
+
+        function updateAwardsUI(isAccepted) {
             const statusElements = [
                 document.getElementById('status-1'),
                 document.getElementById('status-2'),
@@ -1485,7 +1558,7 @@
             const summaryTotal = document.getElementById('summary-total');
             const actionBtn = document.getElementById('accept-decline-btn');
 
-            if (awardsAccepted) {
+            if (isAccepted) {
                 statusElements.forEach(el => {
                     el.textContent = 'ACCEPTED';
                     el.style.color = '#155724';
@@ -1505,27 +1578,12 @@
                 actionBtn.textContent = 'Accept All Awards';
             }
         }
-        function resetAwards() {
-            awardsAccepted = false;
-            const statusElements = [
-                document.getElementById('status-1'),
-                document.getElementById('status-2'),
-                document.getElementById('status-3')
-            ];
-            statusElements.forEach(el => {
-                el.textContent = 'PENDING ACCEPTANCE';
-                el.style.color = '#666';
-                el.style.fontWeight = 'normal';
-            });
-            document.getElementById('final-total').textContent = '$0.00';
-            document.getElementById('summary-total').textContent = '$0.00';
-            document.getElementById('accept-decline-btn').textContent = 'Accept All Awards';
-        }
 
-        // --- DATA PERSISTENCE LOGIC (Local Storage) ---
-        function loadSavedData() {
-            const username = sessionStorage.getItem('ccc_current_user');
+        // --- DATA PERSISTENCE LOGIC (Cloud Simulation) ---
+        function loadSavedData(username) {
+            document.getElementById('user-name-display').textContent = username;
             
+            // Load Profile
             const savedProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE));
             if (savedProfile) {
                 document.getElementById('set-student-id').value = savedProfile.studentId || '';
@@ -1545,6 +1603,7 @@
                 document.getElementById('set-first-name').value = username; 
             }
 
+            // Load Bank Account
             const savedBank = JSON.parse(localStorage.getItem(STORAGE_KEY_BANK));
             if (savedBank) {
                 document.getElementById('bank-form-container').style.display = 'none';
@@ -1555,6 +1614,10 @@
                 document.getElementById('bank-form-container').style.display = 'block';
                 document.getElementById('bank-success-container').style.display = 'none';
             }
+
+            // Load Financial Aid State
+            const awardsAccepted = localStorage.getItem(STORAGE_KEY_AWARDS) === 'true';
+            updateAwardsUI(awardsAccepted);
         }
 
         function saveSettings() {
@@ -1573,7 +1636,7 @@
             if (profileData.studentId) {
                 document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`;
             }
-            alert('Settings saved successfully! Your information will be remembered.');
+            showToast('Settings saved to cloud successfully!');
         }
 
         function changePassword() {
@@ -1597,7 +1660,7 @@
             }
 
             localStorage.setItem(STORAGE_KEY_PASSWORD, newPw);
-            alert('Password updated successfully! Use your new password next time you log in.');
+            showToast('Password updated successfully in the cloud!');
             
             document.getElementById('current-password').value = '';
             document.getElementById('new-password').value = '';
@@ -1621,12 +1684,17 @@
             document.getElementById('bank-name').value = '';
             document.getElementById('routing-number').value = '';
             document.getElementById('account-number').value = '';
+            
+            showToast('Bank account saved to cloud successfully!');
         }
 
         function removeBankAccount() {
-            localStorage.removeItem(STORAGE_KEY_BANK);
-            document.getElementById('bank-form-container').style.display = 'block';
-            document.getElementById('bank-success-container').style.display = 'none';
+            if(confirm("Are you sure you want to remove your bank account from the cloud?")) {
+                localStorage.removeItem(STORAGE_KEY_BANK);
+                document.getElementById('bank-form-container').style.display = 'block';
+                document.getElementById('bank-success-container').style.display = 'none';
+                showToast('Bank account removed.');
+            }
         }
 
         function previewProfilePhoto(event) {
@@ -1644,6 +1712,7 @@
                     let savedProfile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE)) || {};
                     savedProfile.photo = base64Image;
                     localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(savedProfile));
+                    showToast('Profile photo updated in the cloud!');
                 };
                 reader.readAsDataURL(file);
             }
@@ -1807,7 +1876,7 @@
             const timeSpentSecs = currentAttendance.elapsedSeconds % 60;
             const timeString = `${timeSpentMins}m ${timeSpentSecs}s`;
 
-            // Save Record
+            // Save Record to Cloud (LocalStorage)
             const record = {
                 date: new Date().toLocaleDateString('en-US'),
                 time: new Date().toLocaleTimeString('en-US'),
@@ -1819,7 +1888,7 @@
             };
 
             let history = JSON.parse(localStorage.getItem(STORAGE_KEY_ATTENDANCE)) || [];
-            history.unshift(record); // Add to beginning
+            history.unshift(record);
             localStorage.setItem(STORAGE_KEY_ATTENDANCE, JSON.stringify(history));
 
             // Show Result View in Modal
@@ -1871,7 +1940,6 @@
 
         // Initialize states on load
         document.addEventListener('DOMContentLoaded', () => {
-            resetAwards();
             renderActiveClasses();
         });
     </script>
