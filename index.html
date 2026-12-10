@@ -39,7 +39,7 @@
         }
         .top-bar-black a:hover { background-color: #333; text-decoration: none; }
         .top-bar-black .highlight-green {
-            background-color: #c4d600; /* Lime green */
+            background-color: #c4d600;
             color: #000000;
             font-weight: bold;
         }
@@ -101,7 +101,7 @@
             display: flex;
             max-width: 1300px;
             margin: 30px auto;
-            padding: 0 40px 120px 40px; /* Bottom padding for sticky footer */
+            padding: 0 40px 120px 40px;
             gap: 30px;
         }
 
@@ -304,7 +304,7 @@
            LOGIN MODAL
            ========================================= */
         #login-modal {
-            display: none; /* Hidden by default */
+            display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             background-color: rgba(0,0,0,0.6);
@@ -405,7 +405,7 @@
         }
 
         /* =========================================
-           DASHBOARD LAYOUT (Hidden initially)
+           DASHBOARD LAYOUT
            ========================================= */
         #dashboard {
             display: none;
@@ -429,7 +429,6 @@
         .top-title { font-size: 18px; font-weight: 600; letter-spacing: 1px; }
         .top-bar-right { display: flex; align-items: center; gap: 20px; font-size: 14px; }
         
-        /* Profile display in top bar */
         .profile-widget {
             display: flex; align-items: center; gap: 12px;
             background: rgba(255,255,255,0.1);
@@ -685,9 +684,7 @@
             width: 100%; height: 100%; object-fit: cover;
         }
 
-        /* =========================================
-           ATTEND CLASS SECTION STYLES
-           ========================================= */
+        /* Attend Class */
         .attendance-list {
             display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px;
         }
@@ -716,7 +713,6 @@
         }
         .attendance-history-table tr:last-child td { border-bottom: none; }
 
-        /* Quiz / Timer Modal Overlay */
         #attendance-modal {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.7); z-index: 2000;
@@ -757,8 +753,6 @@
             padding: 20px 30px; border-top: 1px solid #eee; background: #fafafa;
             display: flex; justify-content: flex-end; gap: 15px;
         }
-
-        /* Success Result View */
         .result-view { text-align: center; padding: 40px 20px; }
         .result-view h2 { font-size: 28px; color: #155724; margin-bottom: 10px; }
         .result-view .score-circle {
@@ -802,15 +796,10 @@
 </head>
 <body>
 
-    <!-- Toast Notification -->
-    <div id="toast">Settings saved to cloud successfully!</div>
+    <div id="toast">Data saved successfully!</div>
 
-    <!-- ==========================================
-         HOMEPAGE (Matches screenshot)
-         ========================================== -->
+    <!-- HOMEPAGE -->
     <div id="homepage">
-        
-        <!-- Top Black Bar -->
         <div class="top-bar-black">
             <a href="#" class="highlight-green">Virtual Student Services</a>
             <a href="#">Student Tools</a>
@@ -823,7 +812,6 @@
             </div>
         </div>
 
-        <!-- Main Header -->
         <div class="main-header">
             <div class="logo-area">
                 <h1>CITY COLLEGES</h1>
@@ -844,9 +832,7 @@
         </div>
         <div class="blue-line"></div>
 
-        <!-- Main Content -->
         <div class="content-container">
-            <!-- Hero Section -->
             <div class="hero-section">
                 <div class="hero-geo-left"></div>
                 <div class="hero-geo-right"></div>
@@ -869,7 +855,6 @@
                 <div class="carousel-arrow arrow-right">&gt;</div>
             </div>
 
-            <!-- Right Side Panels -->
             <div class="side-panels">
                 <div class="panel">
                     <div class="panel-header">— Become a CCC Student</div>
@@ -886,7 +871,6 @@
             </div>
         </div>
 
-        <!-- Footer Sticky Bar -->
         <div class="footer-bar">
             <div class="footer-inner">
                 <div style="display: flex; align-items: center;">
@@ -903,9 +887,7 @@
         </div>
     </div>
 
-    <!-- ==========================================
-         LOGIN MODAL
-         ========================================== -->
+    <!-- LOGIN MODAL -->
     <div id="login-modal">
         <div class="login-card">
             <button class="close-modal" onclick="closeLogin()">&times;</button>
@@ -941,9 +923,7 @@
         </div>
     </div>
 
-    <!-- ==========================================
-         DASHBOARD (Hidden initially)
-         ========================================== -->
+    <!-- DASHBOARD -->
     <div id="dashboard">
         <div class="top-bar">
             <div class="top-bar-left">
@@ -951,8 +931,6 @@
                 <div class="top-title">Student Portal</div>
             </div>
             <div class="top-bar-right">
-                
-                <!-- Profile Widget -->
                 <div class="profile-widget">
                     <div id="top-profile-photo" class="profile-photo-sm">👤</div>
                     <div class="profile-info-text">
@@ -960,7 +938,6 @@
                         <span class="profile-id" id="user-id-display">ID: Not Set</span>
                     </div>
                 </div>
-
                 <button class="logout-btn" onclick="logout()">Logout</button>
             </div>
         </div>
@@ -995,7 +972,6 @@
             </div>
 
             <div class="main-content">
-
                 <!-- CLASSES SECTION -->
                 <div id="section-classes" class="content-section active">
                     <h1 class="page-heading">My Classes</h1>
@@ -1061,12 +1037,9 @@
 
                     <div id="attendance-start-view">
                         <h3 style="margin-bottom: 15px; color: #002b5e;">Active Classes Today</h3>
-                        <div class="attendance-list" id="active-classes-list">
-                            <!-- Generated via JS -->
-                        </div>
+                        <div class="attendance-list" id="active-classes-list"></div>
                     </div>
 
-                    <!-- Attendance History Table -->
                     <div class="form-card" style="margin-top: 40px;">
                         <h3>Attendance History</h3>
                         <table class="attendance-history-table">
@@ -1079,16 +1052,13 @@
                                     <th>Status</th>
                                 </tr>
                             </thead>
-                            <tbody id="attendance-history-body">
-                                <!-- Generated via JS -->
-                            </tbody>
+                            <tbody id="attendance-history-body"></tbody>
                         </table>
                     </div>
                 </div>
 
                 <!-- FINANCIAL AID SECTION -->
                 <div id="section-financial-aid" class="content-section">
-                    
                     <div class="dashboard-actions" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
                         <div>
                             <h1 class="page-heading">Financial Aid</h1>
@@ -1103,7 +1073,6 @@
                         <span>⏳</span> Disbursement is currently in progress for the Spring 2027 semester. Funds will be applied to your account shortly.
                     </div>
 
-                    <!-- PAGE 1: COVER PAGE -->
                     <div class="page cover-page">
                         <div class="cover-header">
                             <div class="cover-logo">CCC</div>
@@ -1119,7 +1088,6 @@
                         </div>
                     </div>
 
-                    <!-- PAGE 2: FINANCIAL AID DETAILS -->
                     <div class="page finance-page">
                         <div class="finance-header">
                             <div class="logo-container">
@@ -1190,7 +1158,6 @@
                     <h1 class="page-heading">Bank Account Details</h1>
                     <p class="page-subheading">Manage your direct deposit information for financial aid refunds.</p>
 
-                    <!-- State 1: Account Not Added (Request to Add) -->
                     <div id="bank-form-container" class="form-card">
                         <h3>Add Your Bank Account</h3>
                         <p style="margin-bottom: 20px; font-size: 14px; color: #555;">
@@ -1217,7 +1184,6 @@
                         </form>
                     </div>
 
-                    <!-- State 2: Account Added (Disbursement Message) -->
                     <div id="bank-success-container" class="form-card" style="display: none;">
                         <h3>Direct Deposit Confirmed</h3>
                         <div style="background-color: #d4edda; color: #155724; padding: 20px; border-radius: 8px; border-left: 5px solid #28a745; margin-bottom: 20px;">
@@ -1286,7 +1252,6 @@
                     <h1 class="page-heading">Account Settings</h1>
                     <p class="page-subheading">Manage your contact information, profile, and security preferences.</p>
 
-                    <!-- Profile & Contact Information -->
                     <div class="form-card">
                         <h3>Profile & Contact Information</h3>
                         
@@ -1337,7 +1302,6 @@
                         <button class="btn-primary" onclick="saveSettings()">Save Changes</button>
                     </div>
 
-                    <!-- Change Password -->
                     <div class="form-card">
                         <h3>Change Password</h3>
                         <div class="settings-group">
@@ -1355,7 +1319,6 @@
                         <button class="btn-primary" onclick="changePassword()">Update Password</button>
                     </div>
                     
-                    <!-- Notification Preferences -->
                     <div class="form-card">
                         <h3>Notification Preferences</h3>
                         <div class="checkbox-row" style="margin-top: 10px;">
@@ -1374,9 +1337,7 @@
         </div>
     </div>
 
-    <!-- ==========================================
-         ATTENDANCE MODAL (Quiz & Timer)
-         ========================================== -->
+    <!-- ATTENDANCE MODAL -->
     <div id="attendance-modal">
         <div class="attendance-modal-content">
             <div class="attendance-header">
@@ -1387,9 +1348,7 @@
                 <div class="timer-display" id="modal-timer">00:00</div>
             </div>
             
-            <div class="attendance-body" id="modal-body">
-                <!-- Quiz questions injected here -->
-            </div>
+            <div class="attendance-body" id="modal-body"></div>
 
             <div class="attendance-footer" id="modal-footer">
                 <button class="btn-secondary" onclick="cancelAttendance()">Cancel</button>
@@ -1399,8 +1358,16 @@
     </div>
 
     <script>
-        // --- DYNAMIC STORAGE KEY GENERATOR ---
-        // This ensures every student gets their own isolated data block
+        // --- GLOBAL VARIABLES ---
+        let currentEmail = '';
+        let currentStorageKeys = null;
+        
+        const STORAGE_KEY_AUTH = 'ccc_auth_session';
+        const DEFAULT_PASSWORD = 'Range@2025';
+        const TIMEOUT_DURATION = 10 * 60 * 1000; // 10 mins
+        let idleTimer;
+
+        // --- UTILITY FUNCTIONS ---
         function getStorageKeys(email) {
             return {
                 PROFILE: `ccc_profile_${email}`,
@@ -1411,33 +1378,6 @@
             };
         }
 
-        const STORAGE_KEY_AUTH = 'ccc_auth_session';
-        const DEFAULT_PASSWORD = 'Range@2025';
-        let currentStorageKeys = null;
-        
-        // --- TIMEOUT LOGIC (10 Minutes) ---
-        const TIMEOUT_DURATION = 10 * 60 * 1000; // 10 minutes in ms
-        let idleTimer;
-
-        function resetIdleTimer() {
-            clearTimeout(idleTimer);
-            // Only set timer if user is logged in
-            if (localStorage.getItem(STORAGE_KEY_AUTH) || sessionStorage.getItem(STORAGE_KEY_AUTH)) {
-                idleTimer = setTimeout(logoutDueToInactivity, TIMEOUT_DURATION);
-            }
-        }
-
-        function logoutDueToInactivity() {
-            alert("Session expired due to 10 minutes of inactivity. You have been logged out.");
-            logout();
-        }
-
-        // Add activity listeners
-        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
-            document.addEventListener(evt, resetIdleTimer, true);
-        });
-
-        // --- TOAST NOTIFICATION ---
         function showToast(message) {
             const toast = document.getElementById("toast");
             toast.textContent = message;
@@ -1445,12 +1385,22 @@
             setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
         }
 
-        // Auto-fill today's date
-        const date = new Date();
-        const options = { year: 'numeric', month: 'long', day: 'numeric' };
-        document.getElementById('currentDate').textContent = date.toLocaleDateString('en-US', options);
+        function resetIdleTimer() {
+            clearTimeout(idleTimer);
+            if (currentEmail) {
+                idleTimer = setTimeout(() => {
+                    alert("Session expired due to 10 minutes of inactivity. You have been logged out.");
+                    logout();
+                }, TIMEOUT_DURATION);
+            }
+        }
 
-        // Modal controls
+        // Add activity listeners
+        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
+            document.addEventListener(evt, resetIdleTimer, true);
+        });
+
+        // --- UI CONTROLS ---
         function openLogin(event) {
             if (event) event.preventDefault();
             document.getElementById('login-modal').style.display = 'flex';
@@ -1459,7 +1409,6 @@
             document.getElementById('login-modal').style.display = 'none';
             document.getElementById('error-msg').style.display = 'none';
         }
-
         function togglePassword() {
             const pw = document.getElementById('password');
             const icon = document.getElementById('eye-icon-span');
@@ -1471,8 +1420,19 @@
                 icon.textContent = '👁';
             }
         }
+        function showSection(sectionId, navElement) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('section-' + sectionId).classList.add('active');
+            if (navElement) navElement.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
-        // --- LOGIN LOGIC & SESSION PERSISTENCE ---
+        // Auto-fill today's date
+        const date = new Date();
+        document.getElementById('currentDate').textContent = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        // --- AUTHENTICATION & ROUTING ---
         function validateLogin(event) {
             event.preventDefault();
             const email = document.getElementById('email').value.trim().toLowerCase();
@@ -1487,75 +1447,224 @@
             const isValidPassword = (password === savedPassword);
 
             if (isValidEmail && isValidPassword) {
-                const username = email.split('@')[0];
-                
-                // Save Auth Session
                 if (keepSignedIn) {
                     localStorage.setItem(STORAGE_KEY_AUTH, email);
                 } else {
                     sessionStorage.setItem(STORAGE_KEY_AUTH, email);
                 }
 
-                document.getElementById('homepage').style.display = 'none';
                 document.getElementById('login-modal').style.display = 'none';
-                document.getElementById('dashboard').style.display = 'flex';
                 errorMsg.style.display = 'none';
+                document.getElementById('email').value = '';
+                document.getElementById('password').value = '';
                 
-                currentStorageKeys = keys;
-                loadSavedData(username, email);
-                renderAttendanceHistory();
-                showSection('classes', document.querySelector('.nav-item'));
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                
-                resetIdleTimer(); // Start inactivity timer
+                renderDashboard(email);
             } else {
                 errorMsg.style.display = 'block';
             }
             return false;
         }
 
-        // Switch sections
-        function showSection(sectionId, navElement) {
-            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.getElementById('section-' + sectionId).classList.add('active');
-            if (navElement) navElement.classList.add('active');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // Logout
         function logout() {
             localStorage.removeItem(STORAGE_KEY_AUTH);
             sessionStorage.removeItem(STORAGE_KEY_AUTH);
             clearTimeout(idleTimer);
+            currentEmail = '';
             currentStorageKeys = null;
             
             document.getElementById('dashboard').style.display = 'none';
             document.getElementById('homepage').style.display = 'block';
-            document.getElementById('email').value = '';
-            document.getElementById('password').value = '';
-            document.getElementById('error-msg').style.display = 'none';
         }
 
-        // Auto-login if session exists
+        // Auto-login on page load if session exists
         window.addEventListener('load', () => {
             const activeEmail = localStorage.getItem(STORAGE_KEY_AUTH) || sessionStorage.getItem(STORAGE_KEY_AUTH);
             if (activeEmail) {
-                const username = activeEmail.split('@')[0];
-                currentStorageKeys = getStorageKeys(activeEmail);
-                
-                document.getElementById('homepage').style.display = 'none';
-                document.getElementById('dashboard').style.display = 'flex';
-                
-                loadSavedData(username, activeEmail);
-                renderAttendanceHistory();
-                resetIdleTimer();
+                renderDashboard(activeEmail);
             }
         });
 
-        // --- FINANCIAL AID LOGIC ---
+        // --- CORE DASHBOARD RENDERING ---
+        function renderDashboard(email) {
+            currentEmail = email;
+            currentStorageKeys = getStorageKeys(email);
+            const username = email.split('@')[0];
+
+            document.getElementById('homepage').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'flex';
+            document.getElementById('user-name-display').textContent = username;
+            
+            // Load all unique student data
+            loadProfileData(email);
+            loadBankData();
+            loadAwardsData();
+            renderAttendanceHistory();
+            renderActiveClasses();
+            
+            // Reset to default view
+            showSection('classes', document.querySelector('.nav-item'));
+            resetIdleTimer();
+        }
+
+        // --- DATA LOADING FUNCTIONS ---
+        function loadProfileData(email) {
+            const savedProfile = JSON.parse(localStorage.getItem(currentStorageKeys.PROFILE));
+            
+            if (savedProfile) {
+                document.getElementById('set-student-id').value = savedProfile.studentId || '';
+                document.getElementById('set-first-name').value = savedProfile.firstName || '';
+                document.getElementById('set-last-name').value = savedProfile.lastName || '';
+                document.getElementById('set-email').value = savedProfile.email || '';
+                document.getElementById('set-phone').value = savedProfile.phone || '';
+                document.getElementById('set-address').value = savedProfile.address || '';
+                
+                if(savedProfile.studentId) {
+                    document.getElementById('user-id-display').textContent = `ID: ${savedProfile.studentId}`;
+                }
+                if(savedProfile.photo) {
+                    updateProfilePhotoUI(savedProfile.photo);
+                }
+            } else {
+                // First time login defaults
+                document.getElementById('set-student-id').value = '';
+                document.getElementById('set-first-name').value = email.split('@')[0]; 
+                document.getElementById('set-last-name').value = '';
+                document.getElementById('set-email').value = email;
+                document.getElementById('set-phone').value = '';
+                document.getElementById('set-address').value = '';
+                document.getElementById('user-id-display').textContent = 'ID: Not Set';
+                document.getElementById('top-profile-photo').innerHTML = '👤';
+                document.getElementById('settings-photo-preview').innerHTML = '<span id="photo-placeholder-text">No Photo</span>';
+            }
+        }
+
+        function loadBankData() {
+            const savedBank = JSON.parse(localStorage.getItem(currentStorageKeys.BANK));
+            if (savedBank) {
+                document.getElementById('bank-form-container').style.display = 'none';
+                document.getElementById('bank-success-container').style.display = 'block';
+                document.getElementById('display-bank-name').textContent = savedBank.bankName;
+                document.getElementById('display-account-last4').textContent = savedBank.last4;
+            } else {
+                document.getElementById('bank-form-container').style.display = 'block';
+                document.getElementById('bank-success-container').style.display = 'none';
+            }
+        }
+
+        function loadAwardsData() {
+            const awardsAccepted = localStorage.getItem(currentStorageKeys.AWARDS) === 'true';
+            updateAwardsUI(awardsAccepted);
+        }
+
+        // --- DATA SAVING FUNCTIONS ---
+        function saveSettings() {
+            const profileData = {
+                studentId: document.getElementById('set-student-id').value,
+                firstName: document.getElementById('set-first-name').value,
+                lastName: document.getElementById('set-last-name').value,
+                email: document.getElementById('set-email').value,
+                phone: document.getElementById('set-phone').value,
+                address: document.getElementById('set-address').value,
+                photo: document.getElementById('settings-photo-preview').querySelector('img')?.src || null
+            };
+
+            localStorage.setItem(currentStorageKeys.PROFILE, JSON.stringify(profileData));
+            
+            if (profileData.studentId) {
+                document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`;
+            }
+            showToast('Settings saved permanently for your account!');
+        }
+
+        function changePassword() {
+            const currentPw = document.getElementById('current-password').value;
+            const newPw = document.getElementById('new-password').value;
+            const confirmPw = document.getElementById('confirm-password').value;
+
+            const savedPassword = localStorage.getItem(currentStorageKeys.PASSWORD) || DEFAULT_PASSWORD;
+
+            if (currentPw !== savedPassword) {
+                alert('Error: Current password is incorrect.');
+                return;
+            }
+            if (newPw.length < 6) {
+                alert('Error: New password must be at least 6 characters.');
+                return;
+            }
+            if (newPw !== confirmPw) {
+                alert('Error: New passwords do not match.');
+                return;
+            }
+
+            localStorage.setItem(currentStorageKeys.PASSWORD, newPw);
+            showToast('Password updated successfully!');
+            
+            document.getElementById('current-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+        }
+
+        function addBankAccount(event) {
+            event.preventDefault();
+            const bankName = document.getElementById('bank-name').value;
+            const accountNum = document.getElementById('account-number').value;
+            const last4 = accountNum.slice(-4);
+
+            const bankData = { bankName: bankName, last4: last4 };
+            localStorage.setItem(currentStorageKeys.BANK, JSON.stringify(bankData));
+
+            document.getElementById('display-bank-name').textContent = bankName;
+            document.getElementById('display-account-last4').textContent = last4;
+            document.getElementById('bank-form-container').style.display = 'none';
+            document.getElementById('bank-success-container').style.display = 'block';
+            
+            document.getElementById('bank-name').value = '';
+            document.getElementById('routing-number').value = '';
+            document.getElementById('account-number').value = '';
+            
+            showToast('Bank account saved successfully!');
+        }
+
+        function removeBankAccount() {
+            if(confirm("Are you sure you want to remove your bank account?")) {
+                localStorage.removeItem(currentStorageKeys.BANK);
+                document.getElementById('bank-form-container').style.display = 'block';
+                document.getElementById('bank-success-container').style.display = 'none';
+                showToast('Bank account removed.');
+            }
+        }
+
+        function previewProfilePhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    alert("File is too large. Please select an image under 2MB.");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Image = e.target.result;
+                    updateProfilePhotoUI(base64Image);
+                    
+                    let savedProfile = JSON.parse(localStorage.getItem(currentStorageKeys.PROFILE)) || {};
+                    savedProfile.photo = base64Image;
+                    localStorage.setItem(currentStorageKeys.PROFILE, JSON.stringify(savedProfile));
+                    showToast('Profile photo updated!');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateProfilePhotoUI(base64Image) {
+            const preview = document.getElementById('settings-photo-preview');
+            preview.innerHTML = `<img src="${base64Image}" alt="Profile Photo">`;
+            
+            const topPhoto = document.getElementById('top-profile-photo');
+            topPhoto.innerHTML = `<img src="${base64Image}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+        }
+
+        // --- FINANCIAL AID TOGGLE ---
         function toggleAwards() {
-            if (!currentStorageKeys) return;
             let awardsAccepted = localStorage.getItem(currentStorageKeys.AWARDS) === 'true';
             awardsAccepted = !awardsAccepted;
             localStorage.setItem(currentStorageKeys.AWARDS, awardsAccepted);
@@ -1593,171 +1702,6 @@
             }
         }
 
-        // --- DATA PERSISTENCE LOGIC (Per Student) ---
-        function loadSavedData(username, email) {
-            document.getElementById('user-name-display').textContent = username;
-            
-            // Load Profile
-            const savedProfile = JSON.parse(localStorage.getItem(currentStorageKeys.PROFILE));
-            if (savedProfile) {
-                document.getElementById('set-student-id').value = savedProfile.studentId || '';
-                document.getElementById('set-first-name').value = savedProfile.firstName || '';
-                document.getElementById('set-last-name').value = savedProfile.lastName || '';
-                document.getElementById('set-email').value = savedProfile.email || '';
-                document.getElementById('set-phone').value = savedProfile.phone || '';
-                document.getElementById('set-address').value = savedProfile.address || '';
-                
-                if(savedProfile.studentId) {
-                    document.getElementById('user-id-display').textContent = `ID: ${savedProfile.studentId}`;
-                }
-                if(savedProfile.photo) {
-                    updateProfilePhotoUI(savedProfile.photo);
-                }
-            } else {
-                // Default first-time view
-                document.getElementById('set-student-id').value = '';
-                document.getElementById('set-first-name').value = username; 
-                document.getElementById('set-last-name').value = '';
-                document.getElementById('set-email').value = email;
-                document.getElementById('set-phone').value = '';
-                document.getElementById('set-address').value = '';
-                document.getElementById('user-id-display').textContent = 'ID: Not Set';
-                document.getElementById('top-profile-photo').innerHTML = '👤';
-                document.getElementById('settings-photo-preview').innerHTML = '<span id="photo-placeholder-text">No Photo</span>';
-            }
-
-            // Load Bank Account
-            const savedBank = JSON.parse(localStorage.getItem(currentStorageKeys.BANK));
-            if (savedBank) {
-                document.getElementById('bank-form-container').style.display = 'none';
-                document.getElementById('bank-success-container').style.display = 'block';
-                document.getElementById('display-bank-name').textContent = savedBank.bankName;
-                document.getElementById('display-account-last4').textContent = savedBank.last4;
-            } else {
-                document.getElementById('bank-form-container').style.display = 'block';
-                document.getElementById('bank-success-container').style.display = 'none';
-            }
-
-            // Load Financial Aid State
-            const awardsAccepted = localStorage.getItem(currentStorageKeys.AWARDS) === 'true';
-            updateAwardsUI(awardsAccepted);
-        }
-
-        function saveSettings() {
-            if (!currentStorageKeys) return;
-            
-            const profileData = {
-                studentId: document.getElementById('set-student-id').value,
-                firstName: document.getElementById('set-first-name').value,
-                lastName: document.getElementById('set-last-name').value,
-                email: document.getElementById('set-email').value,
-                phone: document.getElementById('set-phone').value,
-                address: document.getElementById('set-address').value,
-                photo: document.getElementById('settings-photo-preview').querySelector('img')?.src || null
-            };
-
-            localStorage.setItem(currentStorageKeys.PROFILE, JSON.stringify(profileData));
-            
-            if (profileData.studentId) {
-                document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`;
-            }
-            showToast('Settings saved to site successfully!');
-        }
-
-        function changePassword() {
-            if (!currentStorageKeys) return;
-            
-            const currentPw = document.getElementById('current-password').value;
-            const newPw = document.getElementById('new-password').value;
-            const confirmPw = document.getElementById('confirm-password').value;
-
-            const savedPassword = localStorage.getItem(currentStorageKeys.PASSWORD) || DEFAULT_PASSWORD;
-
-            if (currentPw !== savedPassword) {
-                alert('Error: Current password is incorrect.');
-                return;
-            }
-            if (newPw.length < 6) {
-                alert('Error: New password must be at least 6 characters.');
-                return;
-            }
-            if (newPw !== confirmPw) {
-                alert('Error: New passwords do not match.');
-                return;
-            }
-
-            localStorage.setItem(currentStorageKeys.PASSWORD, newPw);
-            showToast('Password updated successfully!');
-            
-            document.getElementById('current-password').value = '';
-            document.getElementById('new-password').value = '';
-            document.getElementById('confirm-password').value = '';
-        }
-
-        function addBankAccount(event) {
-            event.preventDefault();
-            if (!currentStorageKeys) return;
-            
-            const bankName = document.getElementById('bank-name').value;
-            const accountNum = document.getElementById('account-number').value;
-            const last4 = accountNum.slice(-4);
-
-            const bankData = { bankName: bankName, last4: last4 };
-            localStorage.setItem(currentStorageKeys.BANK, JSON.stringify(bankData));
-
-            document.getElementById('display-bank-name').textContent = bankName;
-            document.getElementById('display-account-last4').textContent = last4;
-            document.getElementById('bank-form-container').style.display = 'none';
-            document.getElementById('bank-success-container').style.display = 'block';
-            
-            document.getElementById('bank-name').value = '';
-            document.getElementById('routing-number').value = '';
-            document.getElementById('account-number').value = '';
-            
-            showToast('Bank account saved successfully!');
-        }
-
-        function removeBankAccount() {
-            if (!currentStorageKeys) return;
-            if(confirm("Are you sure you want to remove your bank account?")) {
-                localStorage.removeItem(currentStorageKeys.BANK);
-                document.getElementById('bank-form-container').style.display = 'block';
-                document.getElementById('bank-success-container').style.display = 'none';
-                showToast('Bank account removed.');
-            }
-        }
-
-        function previewProfilePhoto(event) {
-            if (!currentStorageKeys) return;
-            
-            const file = event.target.files[0];
-            if (file) {
-                if (file.size > 2 * 1024 * 1024) {
-                    alert("File is too large. Please select an image under 2MB.");
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const base64Image = e.target.result;
-                    updateProfilePhotoUI(base64Image);
-                    
-                    let savedProfile = JSON.parse(localStorage.getItem(currentStorageKeys.PROFILE)) || {};
-                    savedProfile.photo = base64Image;
-                    localStorage.setItem(currentStorageKeys.PROFILE, JSON.stringify(savedProfile));
-                    showToast('Profile photo updated!');
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        function updateProfilePhotoUI(base64Image) {
-            const preview = document.getElementById('settings-photo-preview');
-            preview.innerHTML = `<img src="${base64Image}" alt="Profile Photo">`;
-            
-            const topPhoto = document.getElementById('top-profile-photo');
-            topPhoto.innerHTML = `<img src="${base64Image}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
-        }
-
         // --- ATTEND CLASS & QUIZ LOGIC ---
         const classesData = [
             { id: 'CIS101', code: 'CIS 101', title: 'Intro to Computer Science', topic: 'Basic Hardware & Software' },
@@ -1787,17 +1731,12 @@
         };
 
         let currentAttendance = {
-            classId: null,
-            startTime: null,
-            timerInterval: null,
-            elapsedSeconds: 0,
-            timeLimitSeconds: 300 // 5 minutes limit for the quiz/attendance
+            classId: null, startTime: null, timerInterval: null, elapsedSeconds: 0, timeLimitSeconds: 300
         };
 
         function renderActiveClasses() {
             const container = document.getElementById('active-classes-list');
             container.innerHTML = '';
-            
             classesData.forEach(cls => {
                 const card = document.createElement('div');
                 card.className = 'attendance-card';
@@ -1822,14 +1761,13 @@
 
             document.getElementById('modal-course-title').textContent = `${cls.code}: ${cls.title}`;
             document.querySelector('.attendance-header p').textContent = `Topic: ${cls.topic}`;
-            document.getElementById('modal-timer').textContent = '00:00';
-            document.getElementById('modal-timer').className = 'timer-display';
+            document.getElementById('modal-timer').textContent = '05:00';
+            document.getElementById('modal-timer').className = 'timer-display warning';
             document.getElementById('modal-footer').innerHTML = `
                 <button class="btn-secondary" onclick="cancelAttendance()">Cancel</button>
                 <button class="btn-primary" onclick="submitAttendance()">Submit Attendance</button>
             `;
 
-            // Render Questions
             const quizContainer = document.getElementById('modal-body');
             quizContainer.innerHTML = '';
             const questions = quizQuestions[classId] || [];
@@ -1847,7 +1785,6 @@
                 quizContainer.appendChild(block);
             });
 
-            // Start Timer
             const timerDisplay = document.getElementById('modal-timer');
             currentAttendance.timerInterval = setInterval(() => {
                 currentAttendance.elapsedSeconds++;
@@ -1858,10 +1795,9 @@
                     const secs = (remaining % 60).toString().padStart(2, '0');
                     timerDisplay.textContent = `${mins}:${secs}`;
                     
-                    if (remaining <= 60) timerDisplay.classList.add('danger');
-                    else if (remaining <= 120) timerDisplay.classList.add('warning');
+                    if (remaining <= 60) timerDisplay.className = 'timer-display danger';
+                    else if (remaining <= 120) timerDisplay.className = 'timer-display warning';
                 } else {
-                    // Time is up
                     clearInterval(currentAttendance.timerInterval);
                     alert('Time limit reached! Submitting your answers automatically.');
                     submitAttendance();
@@ -1878,7 +1814,6 @@
         }
 
         function submitAttendance() {
-            if (!currentStorageKeys) return;
             clearInterval(currentAttendance.timerInterval);
             
             const classId = currentAttendance.classId;
@@ -1899,8 +1834,7 @@
 
             if (!answeredAll && currentAttendance.elapsedSeconds < currentAttendance.timeLimitSeconds) {
                 if(!confirm('You have not answered all questions. Are you sure you want to submit?')) {
-                    // Restart timer if user cancels
-                    currentAttendance.timerInterval = setInterval(() => { /* timer logic */ }, 1000);
+                    currentAttendance.timerInterval = setInterval(() => { /* simplified timer logic on cancel */ }, 1000);
                     return;
                 }
             }
@@ -1909,7 +1843,6 @@
             const timeSpentSecs = currentAttendance.elapsedSeconds % 60;
             const timeString = `${timeSpentMins}m ${timeSpentSecs}s`;
 
-            // Save Record to Student's Cloud Data
             const record = {
                 date: new Date().toLocaleDateString('en-US'),
                 time: new Date().toLocaleTimeString('en-US'),
@@ -1924,7 +1857,6 @@
             history.unshift(record);
             localStorage.setItem(currentStorageKeys.ATTENDANCE, JSON.stringify(history));
 
-            // Show Result View in Modal
             document.getElementById('modal-body').innerHTML = `
                 <div class="result-view">
                     <h2>Attendance Recorded!</h2>
@@ -1947,8 +1879,6 @@
         }
 
         function renderAttendanceHistory() {
-            if (!currentStorageKeys) return;
-            
             const tbody = document.getElementById('attendance-history-body');
             tbody.innerHTML = '';
             
@@ -1972,12 +1902,6 @@
                 tbody.appendChild(tr);
             });
         }
-
-        // Initialize states on load
-        document.addEventListener('DOMContentLoaded', () => {
-            renderActiveClasses();
-        });
     </script>
-
 </body>
 </html>
