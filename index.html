@@ -1357,28 +1357,37 @@
         </div>
     </div>
 
-    <script>
+    <!-- ==========================================
+         FIREBASE INTEGRATION & LOGIC
+         ========================================== -->
+    <script type="module">
+        // 1. Import Firebase SDK
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // 2. Your Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyCe9x9b6kgPslwwzCtiGyL6RPckqdGRALU",
+            authDomain: "cccchicago.firebaseapp.com",
+            projectId: "cccchicago",
+            storageBucket: "cccchicago.firebasestorage.app",
+            messagingSenderId: "42372125567",
+            appId: "1:42372125567:web:b49b4566698b2589c9004a",
+            measurementId: "G-RWLJ43L57G"
+        };
+
+        // 3. Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
         // --- GLOBAL VARIABLES ---
         let currentEmail = '';
-        let currentStorageKeys = null;
-        
-        const STORAGE_KEY_AUTH = 'ccc_auth_session';
         const DEFAULT_PASSWORD = 'Range@2025';
-        const TIMEOUT_DURATION = 10 * 60 * 1000; // 10 mins
+        const TIMEOUT_DURATION = 10 * 60 * 1000;
         let idleTimer;
 
         // --- UTILITY FUNCTIONS ---
-        function getStorageKeys(email) {
-            return {
-                PROFILE: `ccc_profile_${email}`,
-                BANK: `ccc_bank_${email}`,
-                PASSWORD: `ccc_password_${email}`,
-                ATTENDANCE: `ccc_attendance_${email}`,
-                AWARDS: `ccc_awards_${email}`
-            };
-        }
-
-        function showToast(message) {
+        window.showToast = function(message) {
             const toast = document.getElementById("toast");
             toast.textContent = message;
             toast.className = "show";
@@ -1390,26 +1399,25 @@
             if (currentEmail) {
                 idleTimer = setTimeout(() => {
                     alert("Session expired due to 10 minutes of inactivity. You have been logged out.");
-                    logout();
+                    window.logout();
                 }, TIMEOUT_DURATION);
             }
         }
 
-        // Add activity listeners
         ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
             document.addEventListener(evt, resetIdleTimer, true);
         });
 
         // --- UI CONTROLS ---
-        function openLogin(event) {
+        window.openLogin = function(event) {
             if (event) event.preventDefault();
             document.getElementById('login-modal').style.display = 'flex';
         }
-        function closeLogin() {
+        window.closeLogin = function() {
             document.getElementById('login-modal').style.display = 'none';
             document.getElementById('error-msg').style.display = 'none';
         }
-        function togglePassword() {
+        window.togglePassword = function() {
             const pw = document.getElementById('password');
             const icon = document.getElementById('eye-icon-span');
             if (pw.type === 'password') {
@@ -1420,7 +1428,7 @@
                 icon.textContent = '👁';
             }
         }
-        function showSection(sectionId, navElement) {
+        window.showSection = function(sectionId, navElement) {
             document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             document.getElementById('section-' + sectionId).classList.add('active');
@@ -1428,213 +1436,221 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Auto-fill today's date
         const date = new Date();
         document.getElementById('currentDate').textContent = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-        // --- AUTHENTICATION & ROUTING ---
-        function validateLogin(event) {
+        // --- LOGIN & FIRESTORE FETCHING ---
+        window.validateLogin = async function(event) {
             event.preventDefault();
             const email = document.getElementById('email').value.trim().toLowerCase();
             const password = document.getElementById('password').value;
             const errorMsg = document.getElementById('error-msg');
-            const keepSignedIn = document.getElementById('keep-signed-in').checked;
-
-            const keys = getStorageKeys(email);
-            const savedPassword = localStorage.getItem(keys.PASSWORD) || DEFAULT_PASSWORD;
             
-            const isValidEmail = email.endsWith('@student.ccc.edu');
-            const isValidPassword = (password === savedPassword);
+            if (!email.endsWith('@student.ccc.edu')) {
+                errorMsg.style.display = 'block';
+                return false;
+            }
 
-            if (isValidEmail && isValidPassword) {
-                if (keepSignedIn) {
-                    localStorage.setItem(STORAGE_KEY_AUTH, email);
-                } else {
-                    sessionStorage.setItem(STORAGE_KEY_AUTH, email);
+            try {
+                // Check if user document exists in Firestore
+                const docRef = doc(db, "students", email);
+                const docSnap = await getDoc(docRef);
+                
+                let storedPassword = DEFAULT_PASSWORD;
+                
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data.password) storedPassword = data.password;
                 }
 
-                document.getElementById('login-modal').style.display = 'none';
-                errorMsg.style.display = 'none';
-                document.getElementById('email').value = '';
-                document.getElementById('password').value = '';
-                
-                renderDashboard(email);
-            } else {
-                errorMsg.style.display = 'block';
+                if (password === storedPassword) {
+                    // Login Success
+                    sessionStorage.setItem('ccc_active_user', email); // Keep session in browser tab
+                    document.getElementById('login-modal').style.display = 'none';
+                    errorMsg.style.display = 'none';
+                    document.getElementById('email').value = '';
+                    document.getElementById('password').value = '';
+                    
+                    await renderDashboard(email, docSnap.exists() ? docSnap.data() : null);
+                } else {
+                    errorMsg.style.display = 'block';
+                }
+            } catch (e) {
+                console.error("Login error: ", e);
+                alert("Error connecting to database. Check your Firestore rules.");
             }
             return false;
         }
 
-        function logout() {
-            localStorage.removeItem(STORAGE_KEY_AUTH);
-            sessionStorage.removeItem(STORAGE_KEY_AUTH);
+        window.logout = function() {
+            sessionStorage.removeItem('ccc_active_user');
             clearTimeout(idleTimer);
             currentEmail = '';
-            currentStorageKeys = null;
             
             document.getElementById('dashboard').style.display = 'none';
             document.getElementById('homepage').style.display = 'block';
         }
 
-        // Auto-login on page load if session exists
-        window.addEventListener('load', () => {
-            const activeEmail = localStorage.getItem(STORAGE_KEY_AUTH) || sessionStorage.getItem(STORAGE_KEY_AUTH);
+        // Auto-login on refresh
+        window.addEventListener('load', async () => {
+            const activeEmail = sessionStorage.getItem('ccc_active_user');
             if (activeEmail) {
-                renderDashboard(activeEmail);
+                const docRef = doc(db, "students", activeEmail);
+                const docSnap = await getDoc(docRef);
+                await renderDashboard(activeEmail, docSnap.exists() ? docSnap.data() : null);
             }
         });
 
         // --- CORE DASHBOARD RENDERING ---
-        function renderDashboard(email) {
+        async function renderDashboard(email, data) {
             currentEmail = email;
-            currentStorageKeys = getStorageKeys(email);
             const username = email.split('@')[0];
 
             document.getElementById('homepage').style.display = 'none';
             document.getElementById('dashboard').style.display = 'flex';
             document.getElementById('user-name-display').textContent = username;
             
-            // Load all unique student data
-            loadProfileData(email);
-            loadBankData();
-            loadAwardsData();
-            renderAttendanceHistory();
-            renderActiveClasses();
-            
-            // Reset to default view
-            showSection('classes', document.querySelector('.nav-item'));
-            resetIdleTimer();
-        }
-
-        // --- DATA LOADING FUNCTIONS ---
-        function loadProfileData(email) {
-            const savedProfile = JSON.parse(localStorage.getItem(currentStorageKeys.PROFILE));
-            
-            if (savedProfile) {
-                document.getElementById('set-student-id').value = savedProfile.studentId || '';
-                document.getElementById('set-first-name').value = savedProfile.firstName || '';
-                document.getElementById('set-last-name').value = savedProfile.lastName || '';
-                document.getElementById('set-email').value = savedProfile.email || '';
-                document.getElementById('set-phone').value = savedProfile.phone || '';
-                document.getElementById('set-address').value = savedProfile.address || '';
+            // Load all data from the single Firestore document
+            if (data) {
+                document.getElementById('set-student-id').value = data.studentId || '';
+                document.getElementById('set-first-name').value = data.firstName || '';
+                document.getElementById('set-last-name').value = data.lastName || '';
+                document.getElementById('set-email').value = data.personalEmail || '';
+                document.getElementById('set-phone').value = data.phone || '';
+                document.getElementById('set-address').value = data.address || '';
                 
-                if(savedProfile.studentId) {
-                    document.getElementById('user-id-display').textContent = `ID: ${savedProfile.studentId}`;
+                if(data.studentId) document.getElementById('user-id-display').textContent = `ID: ${data.studentId}`;
+                if(data.photo) updateProfilePhotoUI(data.photo);
+
+                // Bank Data
+                if (data.bankName) {
+                    document.getElementById('bank-form-container').style.display = 'none';
+                    document.getElementById('bank-success-container').style.display = 'block';
+                    document.getElementById('display-bank-name').textContent = data.bankName;
+                    document.getElementById('display-account-last4').textContent = data.bankLast4;
+                } else {
+                    document.getElementById('bank-form-container').style.display = 'block';
+                    document.getElementById('bank-success-container').style.display = 'none';
                 }
-                if(savedProfile.photo) {
-                    updateProfilePhotoUI(savedProfile.photo);
-                }
+
+                // Awards Data
+                updateAwardsUI(data.awardsAccepted || false);
+
+                // Attendance Data
+                renderAttendanceHistory(data.attendance || []);
             } else {
-                // First time login defaults
-                document.getElementById('set-student-id').value = '';
-                document.getElementById('set-first-name').value = email.split('@')[0]; 
-                document.getElementById('set-last-name').value = '';
+                // First time user defaults
+                document.getElementById('set-first-name').value = username;
                 document.getElementById('set-email').value = email;
-                document.getElementById('set-phone').value = '';
-                document.getElementById('set-address').value = '';
                 document.getElementById('user-id-display').textContent = 'ID: Not Set';
                 document.getElementById('top-profile-photo').innerHTML = '👤';
                 document.getElementById('settings-photo-preview').innerHTML = '<span id="photo-placeholder-text">No Photo</span>';
-            }
-        }
-
-        function loadBankData() {
-            const savedBank = JSON.parse(localStorage.getItem(currentStorageKeys.BANK));
-            if (savedBank) {
-                document.getElementById('bank-form-container').style.display = 'none';
-                document.getElementById('bank-success-container').style.display = 'block';
-                document.getElementById('display-bank-name').textContent = savedBank.bankName;
-                document.getElementById('display-account-last4').textContent = savedBank.last4;
-            } else {
                 document.getElementById('bank-form-container').style.display = 'block';
                 document.getElementById('bank-success-container').style.display = 'none';
+                updateAwardsUI(false);
+                renderAttendanceHistory([]);
             }
+            
+            renderActiveClasses();
+            window.showSection('classes', document.querySelector('.nav-item'));
+            resetIdleTimer();
         }
 
-        function loadAwardsData() {
-            const awardsAccepted = localStorage.getItem(currentStorageKeys.AWARDS) === 'true';
-            updateAwardsUI(awardsAccepted);
-        }
+        // --- FIRESTORE SAVING FUNCTIONS ---
+        window.saveSettings = async function() {
+            if (!currentEmail) return;
+            
+            const currentPhoto = document.getElementById('settings-photo-preview').querySelector('img')?.src || null;
 
-        // --- DATA SAVING FUNCTIONS ---
-        function saveSettings() {
             const profileData = {
                 studentId: document.getElementById('set-student-id').value,
                 firstName: document.getElementById('set-first-name').value,
                 lastName: document.getElementById('set-last-name').value,
-                email: document.getElementById('set-email').value,
+                personalEmail: document.getElementById('set-email').value,
                 phone: document.getElementById('set-phone').value,
                 address: document.getElementById('set-address').value,
-                photo: document.getElementById('settings-photo-preview').querySelector('img')?.src || null
+                photo: currentPhoto
             };
 
-            localStorage.setItem(currentStorageKeys.PROFILE, JSON.stringify(profileData));
-            
-            if (profileData.studentId) {
-                document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`;
+            try {
+                await setDoc(doc(db, "students", currentEmail), profileData, { merge: true });
+                if (profileData.studentId) {
+                    document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`;
+                }
+                showToast('Settings saved to cloud permanently!');
+            } catch (e) {
+                console.error("Error saving: ", e);
+                alert("Failed to save. Check your connection.");
             }
-            showToast('Settings saved permanently for your account!');
         }
 
-        function changePassword() {
+        window.changePassword = async function() {
+            if (!currentEmail) return;
+            
             const currentPw = document.getElementById('current-password').value;
             const newPw = document.getElementById('new-password').value;
             const confirmPw = document.getElementById('confirm-password').value;
 
-            const savedPassword = localStorage.getItem(currentStorageKeys.PASSWORD) || DEFAULT_PASSWORD;
+            try {
+                const docRef = doc(db, "students", currentEmail);
+                const docSnap = await getDoc(docRef);
+                const savedPassword = docSnap.exists() && docSnap.data().password ? docSnap.data().password : DEFAULT_PASSWORD;
 
-            if (currentPw !== savedPassword) {
-                alert('Error: Current password is incorrect.');
-                return;
-            }
-            if (newPw.length < 6) {
-                alert('Error: New password must be at least 6 characters.');
-                return;
-            }
-            if (newPw !== confirmPw) {
-                alert('Error: New passwords do not match.');
-                return;
-            }
+                if (currentPw !== savedPassword) { alert('Error: Current password is incorrect.'); return; }
+                if (newPw.length < 6) { alert('Error: New password must be at least 6 characters.'); return; }
+                if (newPw !== confirmPw) { alert('Error: New passwords do not match.'); return; }
 
-            localStorage.setItem(currentStorageKeys.PASSWORD, newPw);
-            showToast('Password updated successfully!');
-            
-            document.getElementById('current-password').value = '';
-            document.getElementById('new-password').value = '';
-            document.getElementById('confirm-password').value = '';
+                await setDoc(docRef, { password: newPw }, { merge: true });
+                showToast('Password updated successfully in the cloud!');
+                
+                document.getElementById('current-password').value = '';
+                document.getElementById('new-password').value = '';
+                document.getElementById('confirm-password').value = '';
+            } catch (e) {
+                console.error(e);
+            }
         }
 
-        function addBankAccount(event) {
+        window.addBankAccount = async function(event) {
             event.preventDefault();
+            if (!currentEmail) return;
+            
             const bankName = document.getElementById('bank-name').value;
             const accountNum = document.getElementById('account-number').value;
             const last4 = accountNum.slice(-4);
 
-            const bankData = { bankName: bankName, last4: last4 };
-            localStorage.setItem(currentStorageKeys.BANK, JSON.stringify(bankData));
-
-            document.getElementById('display-bank-name').textContent = bankName;
-            document.getElementById('display-account-last4').textContent = last4;
-            document.getElementById('bank-form-container').style.display = 'none';
-            document.getElementById('bank-success-container').style.display = 'block';
-            
-            document.getElementById('bank-name').value = '';
-            document.getElementById('routing-number').value = '';
-            document.getElementById('account-number').value = '';
-            
-            showToast('Bank account saved successfully!');
-        }
-
-        function removeBankAccount() {
-            if(confirm("Are you sure you want to remove your bank account?")) {
-                localStorage.removeItem(currentStorageKeys.BANK);
-                document.getElementById('bank-form-container').style.display = 'block';
-                document.getElementById('bank-success-container').style.display = 'none';
-                showToast('Bank account removed.');
+            try {
+                await setDoc(doc(db, "students", currentEmail), { bankName: bankName, bankLast4: last4 }, { merge: true });
+                
+                document.getElementById('display-bank-name').textContent = bankName;
+                document.getElementById('display-account-last4').textContent = last4;
+                document.getElementById('bank-form-container').style.display = 'none';
+                document.getElementById('bank-success-container').style.display = 'block';
+                
+                document.getElementById('bank-name').value = '';
+                document.getElementById('routing-number').value = '';
+                document.getElementById('account-number').value = '';
+                
+                showToast('Bank account saved to cloud!');
+            } catch (e) {
+                console.error(e);
             }
         }
 
-        function previewProfilePhoto(event) {
+        window.removeBankAccount = async function() {
+            if (!currentEmail) return;
+            if(confirm("Are you sure you want to remove your bank account?")) {
+                try {
+                    await setDoc(doc(db, "students", currentEmail), { bankName: null, bankLast4: null }, { merge: true });
+                    document.getElementById('bank-form-container').style.display = 'block';
+                    document.getElementById('bank-success-container').style.display = 'none';
+                    showToast('Bank account removed.');
+                } catch (e) { console.error(e); }
+            }
+        }
+
+        window.previewProfilePhoto = function(event) {
+            if (!currentEmail) return;
             const file = event.target.files[0];
             if (file) {
                 if (file.size > 2 * 1024 * 1024) {
@@ -1642,14 +1658,14 @@
                     return;
                 }
                 const reader = new FileReader();
-                reader.onload = function(e) {
+                reader.onload = async function(e) {
                     const base64Image = e.target.result;
                     updateProfilePhotoUI(base64Image);
                     
-                    let savedProfile = JSON.parse(localStorage.getItem(currentStorageKeys.PROFILE)) || {};
-                    savedProfile.photo = base64Image;
-                    localStorage.setItem(currentStorageKeys.PROFILE, JSON.stringify(savedProfile));
-                    showToast('Profile photo updated!');
+                    try {
+                        await setDoc(doc(db, "students", currentEmail), { photo: base64Image }, { merge: true });
+                        showToast('Profile photo saved to cloud!');
+                    } catch (err) { console.error(err); }
                 };
                 reader.readAsDataURL(file);
             }
@@ -1658,17 +1674,22 @@
         function updateProfilePhotoUI(base64Image) {
             const preview = document.getElementById('settings-photo-preview');
             preview.innerHTML = `<img src="${base64Image}" alt="Profile Photo">`;
-            
             const topPhoto = document.getElementById('top-profile-photo');
             topPhoto.innerHTML = `<img src="${base64Image}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
         }
 
         // --- FINANCIAL AID TOGGLE ---
-        function toggleAwards() {
-            let awardsAccepted = localStorage.getItem(currentStorageKeys.AWARDS) === 'true';
-            awardsAccepted = !awardsAccepted;
-            localStorage.setItem(currentStorageKeys.AWARDS, awardsAccepted);
-            updateAwardsUI(awardsAccepted);
+        window.toggleAwards = async function() {
+            if (!currentEmail) return;
+            const docRef = doc(db, "students", currentEmail);
+            const docSnap = await getDoc(docRef);
+            const currentState = docSnap.exists() ? (docSnap.data().awardsAccepted || false) : false;
+            
+            const newState = !currentState;
+            try {
+                await setDoc(docRef, { awardsAccepted: newState }, { merge: true });
+                updateAwardsUI(newState);
+            } catch (e) { console.error(e); }
         }
 
         function updateAwardsUI(isAccepted) {
@@ -1730,9 +1751,7 @@
             ]
         };
 
-        let currentAttendance = {
-            classId: null, startTime: null, timerInterval: null, elapsedSeconds: 0, timeLimitSeconds: 300
-        };
+        let currentAttendance = { classId: null, startTime: null, timerInterval: null, elapsedSeconds: 0, timeLimitSeconds: 300 };
 
         function renderActiveClasses() {
             const container = document.getElementById('active-classes-list');
@@ -1745,13 +1764,13 @@
                         <h4>${cls.code}: ${cls.title}</h4>
                         <p>Topic: ${cls.topic} | Instructor: Dr. A. Johnson</p>
                     </div>
-                    <button class="btn-primary" onclick="startAttendance('${cls.id}')">Join Class & Quiz</button>
+                    <button class="btn-primary" onclick="window.startAttendance('${cls.id}')">Join Class & Quiz</button>
                 `;
                 container.appendChild(card);
             });
         }
 
-        function startAttendance(classId) {
+        window.startAttendance = function(classId) {
             const cls = classesData.find(c => c.id === classId);
             if (!cls) return;
 
@@ -1764,8 +1783,8 @@
             document.getElementById('modal-timer').textContent = '05:00';
             document.getElementById('modal-timer').className = 'timer-display warning';
             document.getElementById('modal-footer').innerHTML = `
-                <button class="btn-secondary" onclick="cancelAttendance()">Cancel</button>
-                <button class="btn-primary" onclick="submitAttendance()">Submit Attendance</button>
+                <button class="btn-secondary" onclick="window.cancelAttendance()">Cancel</button>
+                <button class="btn-primary" onclick="window.submitAttendance()">Submit Attendance</button>
             `;
 
             const quizContainer = document.getElementById('modal-body');
@@ -1800,20 +1819,21 @@
                 } else {
                     clearInterval(currentAttendance.timerInterval);
                     alert('Time limit reached! Submitting your answers automatically.');
-                    submitAttendance();
+                    window.submitAttendance();
                 }
             }, 1000);
 
             document.getElementById('attendance-modal').style.display = 'flex';
         }
 
-        function cancelAttendance() {
+        window.cancelAttendance = function() {
             clearInterval(currentAttendance.timerInterval);
             document.getElementById('attendance-modal').style.display = 'none';
             currentAttendance.classId = null;
         }
 
-        function submitAttendance() {
+        window.submitAttendance = async function() {
+            if (!currentEmail) return;
             clearInterval(currentAttendance.timerInterval);
             
             const classId = currentAttendance.classId;
@@ -1853,38 +1873,44 @@
                 percentage: Math.round((score / questions.length) * 100)
             };
 
-            let history = JSON.parse(localStorage.getItem(currentStorageKeys.ATTENDANCE)) || [];
-            history.unshift(record);
-            localStorage.setItem(currentStorageKeys.ATTENDANCE, JSON.stringify(history));
+            try {
+                // Append to array in Firestore
+                await updateDoc(doc(db, "students", currentEmail), {
+                    attendance: arrayUnion(record)
+                });
 
-            document.getElementById('modal-body').innerHTML = `
-                <div class="result-view">
-                    <h2>Attendance Recorded!</h2>
-                    <p>You have successfully attended <strong>${cls.code}</strong>.</p>
-                    <div class="score-circle">${record.percentage}%</div>
-                    <p style="font-size: 18px; font-weight: bold; color: #333;">Score: ${record.score}</p>
-                    <p class="time-spent">Time Attended: ${record.timeAttended}</p>
-                </div>
-            `;
-            document.getElementById('modal-footer').innerHTML = `
-                <button class="btn-primary" onclick="closeResultAndRefresh()">Done</button>
-            `;
+                document.getElementById('modal-body').innerHTML = `
+                    <div class="result-view">
+                        <h2>Attendance Recorded!</h2>
+                        <p>You have successfully attended <strong>${cls.code}</strong>.</p>
+                        <div class="score-circle">${record.percentage}%</div>
+                        <p style="font-size: 18px; font-weight: bold; color: #333;">Score: ${record.score}</p>
+                        <p class="time-spent">Time Attended: ${record.timeAttended}</p>
+                    </div>
+                `;
+                document.getElementById('modal-footer').innerHTML = `
+                    <button class="btn-primary" onclick="window.closeResultAndRefresh()">Done</button>
+                `;
 
-            renderAttendanceHistory();
+                // Reload history from database to get the latest
+                const docSnap = await getDoc(doc(db, "students", currentEmail));
+                if (docSnap.exists()) renderAttendanceHistory(docSnap.data().attendance || []);
+
+            } catch (e) {
+                console.error("Error saving attendance: ", e);
+            }
         }
 
-        function closeResultAndRefresh() {
+        window.closeResultAndRefresh = function() {
             document.getElementById('attendance-modal').style.display = 'none';
             currentAttendance.classId = null;
         }
 
-        function renderAttendanceHistory() {
+        function renderAttendanceHistory(history) {
             const tbody = document.getElementById('attendance-history-body');
             tbody.innerHTML = '';
             
-            const history = JSON.parse(localStorage.getItem(currentStorageKeys.ATTENDANCE)) || [];
-            
-            if (history.length === 0) {
+            if (!history || history.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #888;">No attendance records found for this account.</td></tr>`;
                 return;
             }
