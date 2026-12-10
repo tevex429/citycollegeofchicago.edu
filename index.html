@@ -1357,15 +1357,11 @@
         </div>
     </div>
 
-    <!-- ==========================================
-         FIREBASE INTEGRATION & LOGIC
-         ========================================== -->
+    <!-- FIREBASE INTEGRATION & LOGIC -->
     <script type="module">
-        // 1. Import Firebase SDK
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, doc, setDoc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // 2. Your Firebase Config
         const firebaseConfig = {
             apiKey: "AIzaSyCe9x9b6kgPslwwzCtiGyL6RPckqdGRALU",
             authDomain: "cccchicago.firebaseapp.com",
@@ -1376,17 +1372,14 @@
             measurementId: "G-RWLJ43L57G"
         };
 
-        // 3. Initialize Firebase
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // --- GLOBAL VARIABLES ---
         let currentEmail = '';
         const DEFAULT_PASSWORD = 'Range@2025';
         const TIMEOUT_DURATION = 10 * 60 * 1000;
         let idleTimer;
 
-        // --- UTILITY FUNCTIONS ---
         window.showToast = function(message) {
             const toast = document.getElementById("toast");
             toast.textContent = message;
@@ -1408,7 +1401,6 @@
             document.addEventListener(evt, resetIdleTimer, true);
         });
 
-        // --- UI CONTROLS ---
         window.openLogin = function(event) {
             if (event) event.preventDefault();
             document.getElementById('login-modal').style.display = 'flex';
@@ -1420,13 +1412,8 @@
         window.togglePassword = function() {
             const pw = document.getElementById('password');
             const icon = document.getElementById('eye-icon-span');
-            if (pw.type === 'password') {
-                pw.type = 'text';
-                icon.textContent = '🙈';
-            } else {
-                pw.type = 'password';
-                icon.textContent = '👁';
-            }
+            if (pw.type === 'password') { pw.type = 'text'; icon.textContent = '🙈'; } 
+            else { pw.type = 'password'; icon.textContent = '👁'; }
         }
         window.showSection = function(sectionId, navElement) {
             document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
@@ -1439,7 +1426,6 @@
         const date = new Date();
         document.getElementById('currentDate').textContent = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-        // --- LOGIN & FIRESTORE FETCHING ---
         window.validateLogin = async function(event) {
             event.preventDefault();
             const email = document.getElementById('email').value.trim().toLowerCase();
@@ -1452,20 +1438,16 @@
             }
 
             try {
-                // Check if user document exists in Firestore
                 const docRef = doc(db, "students", email);
                 const docSnap = await getDoc(docRef);
                 
                 let storedPassword = DEFAULT_PASSWORD;
-                
-                if (docSnap.exists()) {
-                    const data = docSnap.data();
-                    if (data.password) storedPassword = data.password;
+                if (docSnap.exists() && docSnap.data().password) {
+                    storedPassword = docSnap.data().password;
                 }
 
                 if (password === storedPassword) {
-                    // Login Success
-                    sessionStorage.setItem('ccc_active_user', email); // Keep session in browser tab
+                    sessionStorage.setItem('ccc_active_user', email);
                     document.getElementById('login-modal').style.display = 'none';
                     errorMsg.style.display = 'none';
                     document.getElementById('email').value = '';
@@ -1477,7 +1459,7 @@
                 }
             } catch (e) {
                 console.error("Login error: ", e);
-                alert("Error connecting to database. Check your Firestore rules.");
+                alert("Error connecting to database.");
             }
             return false;
         }
@@ -1486,12 +1468,10 @@
             sessionStorage.removeItem('ccc_active_user');
             clearTimeout(idleTimer);
             currentEmail = '';
-            
             document.getElementById('dashboard').style.display = 'none';
             document.getElementById('homepage').style.display = 'block';
         }
 
-        // Auto-login on refresh
         window.addEventListener('load', async () => {
             const activeEmail = sessionStorage.getItem('ccc_active_user');
             if (activeEmail) {
@@ -1501,7 +1481,6 @@
             }
         });
 
-        // --- CORE DASHBOARD RENDERING ---
         async function renderDashboard(email, data) {
             currentEmail = email;
             const username = email.split('@')[0];
@@ -1510,8 +1489,8 @@
             document.getElementById('dashboard').style.display = 'flex';
             document.getElementById('user-name-display').textContent = username;
             
-            // Load all data from the single Firestore document
             if (data) {
+                // Populate Settings / Profile Data
                 document.getElementById('set-student-id').value = data.studentId || '';
                 document.getElementById('set-first-name').value = data.firstName || '';
                 document.getElementById('set-last-name').value = data.lastName || '';
@@ -1533,13 +1512,10 @@
                     document.getElementById('bank-success-container').style.display = 'none';
                 }
 
-                // Awards Data
                 updateAwardsUI(data.awardsAccepted || false);
-
-                // Attendance Data
                 renderAttendanceHistory(data.attendance || []);
             } else {
-                // First time user defaults
+                // Defaults for new user
                 document.getElementById('set-first-name').value = username;
                 document.getElementById('set-email').value = email;
                 document.getElementById('user-id-display').textContent = 'ID: Not Set';
@@ -1556,12 +1532,11 @@
             resetIdleTimer();
         }
 
-        // --- FIRESTORE SAVING FUNCTIONS ---
         window.saveSettings = async function() {
             if (!currentEmail) return;
-            
             const currentPhoto = document.getElementById('settings-photo-preview').querySelector('img')?.src || null;
 
+            // Grab all profile data to send to Firestore
             const profileData = {
                 studentId: document.getElementById('set-student-id').value,
                 firstName: document.getElementById('set-first-name').value,
@@ -1573,11 +1548,12 @@
             };
 
             try {
+                // Save to Firestore
                 await setDoc(doc(db, "students", currentEmail), profileData, { merge: true });
                 if (profileData.studentId) {
                     document.getElementById('user-id-display').textContent = `ID: ${profileData.studentId}`;
                 }
-                showToast('Settings saved to cloud permanently!');
+                showToast('All profile data saved to database!');
             } catch (e) {
                 console.error("Error saving: ", e);
                 alert("Failed to save. Check your connection.");
@@ -1586,7 +1562,6 @@
 
         window.changePassword = async function() {
             if (!currentEmail) return;
-            
             const currentPw = document.getElementById('current-password').value;
             const newPw = document.getElementById('new-password').value;
             const confirmPw = document.getElementById('confirm-password').value;
@@ -1602,39 +1577,30 @@
 
                 await setDoc(docRef, { password: newPw }, { merge: true });
                 showToast('Password updated successfully in the cloud!');
-                
                 document.getElementById('current-password').value = '';
                 document.getElementById('new-password').value = '';
                 document.getElementById('confirm-password').value = '';
-            } catch (e) {
-                console.error(e);
-            }
+            } catch (e) { console.error(e); }
         }
 
         window.addBankAccount = async function(event) {
             event.preventDefault();
             if (!currentEmail) return;
-            
             const bankName = document.getElementById('bank-name').value;
             const accountNum = document.getElementById('account-number').value;
             const last4 = accountNum.slice(-4);
 
             try {
                 await setDoc(doc(db, "students", currentEmail), { bankName: bankName, bankLast4: last4 }, { merge: true });
-                
                 document.getElementById('display-bank-name').textContent = bankName;
                 document.getElementById('display-account-last4').textContent = last4;
                 document.getElementById('bank-form-container').style.display = 'none';
                 document.getElementById('bank-success-container').style.display = 'block';
-                
                 document.getElementById('bank-name').value = '';
                 document.getElementById('routing-number').value = '';
                 document.getElementById('account-number').value = '';
-                
                 showToast('Bank account saved to cloud!');
-            } catch (e) {
-                console.error(e);
-            }
+            } catch (e) { console.error(e); }
         }
 
         window.removeBankAccount = async function() {
@@ -1661,7 +1627,6 @@
                 reader.onload = async function(e) {
                     const base64Image = e.target.result;
                     updateProfilePhotoUI(base64Image);
-                    
                     try {
                         await setDoc(doc(db, "students", currentEmail), { photo: base64Image }, { merge: true });
                         showToast('Profile photo saved to cloud!');
@@ -1678,13 +1643,11 @@
             topPhoto.innerHTML = `<img src="${base64Image}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
         }
 
-        // --- FINANCIAL AID TOGGLE ---
         window.toggleAwards = async function() {
             if (!currentEmail) return;
             const docRef = doc(db, "students", currentEmail);
             const docSnap = await getDoc(docRef);
             const currentState = docSnap.exists() ? (docSnap.data().awardsAccepted || false) : false;
-            
             const newState = !currentState;
             try {
                 await setDoc(docRef, { awardsAccepted: newState }, { merge: true });
@@ -1703,27 +1666,18 @@
             const actionBtn = document.getElementById('accept-decline-btn');
 
             if (isAccepted) {
-                statusElements.forEach(el => {
-                    el.textContent = 'ACCEPTED';
-                    el.style.color = '#155724';
-                    el.style.fontWeight = 'bold';
-                });
+                statusElements.forEach(el => { el.textContent = 'ACCEPTED'; el.style.color = '#155724'; el.style.fontWeight = 'bold'; });
                 totalElement.textContent = '$12,400.00';
                 summaryTotal.textContent = '$12,400.00';
                 actionBtn.textContent = 'Decline All Awards';
             } else {
-                statusElements.forEach(el => {
-                    el.textContent = 'PENDING ACCEPTANCE';
-                    el.style.color = '#666';
-                    el.style.fontWeight = 'normal';
-                });
+                statusElements.forEach(el => { el.textContent = 'PENDING ACCEPTANCE'; el.style.color = '#666'; el.style.fontWeight = 'normal'; });
                 totalElement.textContent = '$0.00';
                 summaryTotal.textContent = '$0.00';
                 actionBtn.textContent = 'Accept All Awards';
             }
         }
 
-        // --- ATTEND CLASS & QUIZ LOGIC ---
         const classesData = [
             { id: 'CIS101', code: 'CIS 101', title: 'Intro to Computer Science', topic: 'Basic Hardware & Software' },
             { id: 'ENG102', code: 'ENG 102', title: 'English Composition II', topic: 'Thesis Statements & Structure' },
@@ -1773,7 +1727,6 @@
         window.startAttendance = function(classId) {
             const cls = classesData.find(c => c.id === classId);
             if (!cls) return;
-
             currentAttendance.classId = classId;
             currentAttendance.startTime = Date.now();
             currentAttendance.elapsedSeconds = 0;
@@ -1813,7 +1766,6 @@
                     const mins = Math.floor(remaining / 60).toString().padStart(2, '0');
                     const secs = (remaining % 60).toString().padStart(2, '0');
                     timerDisplay.textContent = `${mins}:${secs}`;
-                    
                     if (remaining <= 60) timerDisplay.className = 'timer-display danger';
                     else if (remaining <= 120) timerDisplay.className = 'timer-display warning';
                 } else {
@@ -1842,13 +1794,17 @@
             
             let score = 0;
             let answeredAll = true;
+            let answersGiven = []; // Track specific answers
 
             questions.forEach((q, index) => {
                 const selected = document.querySelector(`input[name="q${index}"]:checked`);
                 if (selected) {
-                    if (parseInt(selected.value) === q.correct) score++;
+                    const val = parseInt(selected.value);
+                    answersGiven.push({ questionIndex: index, selectedOption: val });
+                    if (val === q.correct) score++;
                 } else {
                     answeredAll = false;
+                    answersGiven.push({ questionIndex: index, selectedOption: null });
                 }
             });
 
@@ -1863,6 +1819,7 @@
             const timeSpentSecs = currentAttendance.elapsedSeconds % 60;
             const timeString = `${timeSpentMins}m ${timeSpentSecs}s`;
 
+            // Include exact answers in the record
             const record = {
                 date: new Date().toLocaleDateString('en-US'),
                 time: new Date().toLocaleTimeString('en-US'),
@@ -1870,11 +1827,12 @@
                 className: cls.title,
                 timeAttended: timeString,
                 score: `${score}/${questions.length}`,
-                percentage: Math.round((score / questions.length) * 100)
+                percentage: Math.round((score / questions.length) * 100),
+                answersGiven: answersGiven // Saved to Firestore array!
             };
 
             try {
-                // Append to array in Firestore
+                // Save record to cloud
                 await updateDoc(doc(db, "students", currentEmail), {
                     attendance: arrayUnion(record)
                 });
@@ -1892,12 +1850,13 @@
                     <button class="btn-primary" onclick="window.closeResultAndRefresh()">Done</button>
                 `;
 
-                // Reload history from database to get the latest
+                // Reload history to get new additions
                 const docSnap = await getDoc(doc(db, "students", currentEmail));
                 if (docSnap.exists()) renderAttendanceHistory(docSnap.data().attendance || []);
 
             } catch (e) {
                 console.error("Error saving attendance: ", e);
+                alert("Failed to save to database.");
             }
         }
 
