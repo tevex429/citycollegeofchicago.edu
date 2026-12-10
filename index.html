@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Colleges of Chicago</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@200..700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Global Resets & Base --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #ffffff;
+            color: #333;
+            overflow-x: hidden;
+        }
+        a { text-decoration: none; color: #0056b3; cursor: pointer; }
+        a:hover { text-decoration: underline; }
+        ul { list-style: none; }
+
+        /* --- Top Black Utility Bar --- */
+        .top-bar-black {
+            background-color: #000000;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding-right: 40px;
+            height: 40px;
+            font-size: 13px;
+        }
+        .top-bar-black a {
+            color: #ffffff;
+            padding: 0 15px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+        .top-bar-black a:hover { background-color: #333; text-decoration: none; }
+        .top-bar-black .highlight-green {
+            background-color: #c4d600; /* Lime green */
+            color: #000000;
+            font-weight: bold;
+        }
+        .top-bar-black .highlight-green:hover { background-color: #b0c200; }
+        .search-box { display: flex; align-items: center; margin-left: 10px; }
+        .search-box input {
+            padding: 5px 10px; border: none;
+            height: 26px; width: 200px;
+            font-size: 13px; color: #555;
+        }
+        .search-box input::placeholder { color: #999; }
+
+        /* --- Main Header (Logo & Nav) --- */
+        .main-header {
+            padding: 20px 40px 0 40px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .logo-area h1 {
+            color: #0056b3;
+            font-size: 38px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+            font-family: 'Bebas Neue', sans-serif;
+        }
+        .logo-area span {
+            font-size: 18px;
+            letter-spacing: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        .main-nav {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            font-size: 16px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ccc;
+            margin-top: 15px;
+        }
+        .main-nav a { color: #000; font-weight: 500; }
+        .main-nav a:hover { text-decoration: underline; color: #0056b3; }
+        .nav-phone {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #0056b3;
+            font-weight: bold;
+        }
+        .nav-phone svg { width: 24px; height: 24px; fill: #4a90e2; }
+        
+        /* Thick Blue Line */
+        .blue-line { height: 12px; background-color: #0056b3; width: 100%; }
+
+        /* --- Main Content Area (Hero & Right Side) --- */
+        .content-container {
+            display: flex;
+            max-width: 1300px;
+            margin: 30px auto;
+            padding: 0 40px 120px 40px; /* Bottom padding for sticky footer */
+            gap: 30px;
+        }
+
+        /* Left Side: Hero Banner */
+        .hero-section {
+            flex: 1;
+            position: relative;
+            background-color: #0056b3;
+            display: flex;
+            align-items: center;
+            min-height: 450px;
+            overflow: hidden;
+        }
+        .hero-geo-left {
+            position: absolute;
+            left: 0; top: 0; bottom: 0; width: 150px;
+            background-color: #004080;
+            clip-path: polygon(0 0, 100% 20%, 100% 80%, 0 100%);
+            z-index: 1;
+        }
+        .hero-geo-right {
+            position: absolute;
+            right: 0; top: 0; bottom: 0; width: 200px;
+            background-color: #c4d600;
+            clip-path: polygon(0 20%, 100% 50%, 0 80%, 20% 50%);
+            z-index: 1;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            text-align: center;
+            padding: 40px;
+        }
+        .hero-content h2 {
+            color: #ffffff;
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            font-family: 'Oswald', sans-serif;
+        }
+        .hero-content h3 {
+            color: #ffffff;
+            font-size: 26px;
+            font-weight: 400;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+        .hero-btn {
+            background-color: #c4d600;
+            color: #000;
+            padding: 12px 35px;
+            font-weight: bold;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+            display: inline-block;
+            transition: background-color 0.2s;
+        }
+        .hero-btn:hover { background-color: #b0c200; text-decoration: none; }
+
+        /* Carousel Controls */
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.6);
+            color: white;
+            width: 40px; height: 40px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 20px; cursor: pointer; z-index: 3;
+        }
+        .arrow-left { left: 0; }
+        .arrow-right { right: 0; }
+        
+        .carousel-dots {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 3;
+        }
+        .dot {
+            width: 12px; height: 12px;
+            background-color: #fff;
+            border: 1px solid #999;
+            cursor: pointer;
+        }
+        .dot.active { background-color: #333; }
+
+        /* Right Side: Panels */
+        .side-panels {
+            width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .panel {
+            background-color: #f4f4f4;
+            border-left: 5px solid #0056b3;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .panel-header {
+            background-color: #0056b3;
+            color: white;
+            padding: 12px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            clip-path: polygon(0 0, 95% 0, 100% 100%, 0 100%);
+        }
+        .panel-content {
+            padding: 20px;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #333;
+        }
+        .panel-content strong { display: block; margin-bottom: 5px; color: #000; margin-top: 10px; }
+        .panel-content strong:first-child { margin-top: 0; }
+        
+        .panel-accordion {
+            background-color: #0056b3;
+            color: white;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            clip-path: polygon(0 0, 97% 0, 100% 100%, 0 100%);
+            transition: background 0.2s;
+        }
+        .panel-accordion:hover { background-color: #004494; }
+        .panel-accordion::before { content: "▶"; font-size: 12px; }
+
+        /* --- Footer Sticky Bar --- */
+        .footer-bar {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
+            background-color: #2a3f5f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px 20px;
+            z-index: 100;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+        }
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            max-width: 1300px;
+            width: 100%;
+            justify-content: center;
+        }
+        .footer-btn-yellow {
+            background-color: #c4d600;
+            color: #000;
+            font-weight: bold;
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .footer-btn-yellow:hover { background-color: #b0c200; }
+        
+        .footer-btn-blue {
+            background-color: #0056b3;
+            color: #fff;
+            font-weight: bold;
+            padding: 15px 30px;
+            font-size: 15px;
+            border: 1px solid #0056b3;
+            cursor: pointer;
+            text-align: center;
+            min-width: 220px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .footer-btn-blue:hover { background-color: #004494; }
+        
+        .headset-icon {
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            display: flex; justify-content: center; align-items: center;
+            color: #fff; font-size: 24px;
+            margin-right: 10px;
+        }
+
+        /* =========================================
+           LOGIN MODAL
+           ========================================= */
+        #login-modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-card {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            padding: 45px 40px 35px 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 24px; cursor: pointer;
+            color: #999; background: none; border: none;
+        }
+        .close-modal:hover { color: #333; }
+
+        .login-card .logo-circle {
+            width: 60px; height: 60px; border-radius: 50%;
+            background-color: #0056b3; color: white;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: 900; font-size: 18px;
+            margin: 0 auto 18px auto;
+            letter-spacing: -0.5px;
+        }
+        .login-card h1 {
+            text-align: center; font-size: 24px;
+            font-weight: 700; color: #222; margin: 0 0 4px 0;
+        }
+        .login-card .subtitle {
+            text-align: center; font-size: 15px;
+            color: #666; margin: 0 0 30px 0;
+        }
+        .form-group { margin-bottom: 18px; position: relative; }
+        .form-group label {
+            display: block; font-size: 14px;
+            font-weight: 600; color: #444; margin-bottom: 7px;
+        }
+        .form-group input {
+            width: 100%; padding: 12px 14px;
+            border: 1px solid #ccc; border-radius: 5px;
+            font-size: 15px; color: #333; transition: border-color 0.2s;
+        }
+        .form-group input:focus {
+            outline: none; border-color: #0056b3;
+            box-shadow: 0 0 0 3px rgba(0,86,179,0.1);
+        }
+        .password-wrapper { position: relative; }
+        .password-wrapper input { padding-right: 45px; }
+        .eye-icon {
+            position: absolute; right: 14px; top: 50%;
+            transform: translateY(-50%); cursor: pointer;
+            color: #888; font-size: 18px;
+            background: none; border: none; padding: 0;
+        }
+        .eye-icon:hover { color: #0056b3; }
+        .checkbox-row {
+            display: flex; align-items: center; gap: 8px;
+            margin: 20px 0 25px 0; font-size: 14px; color: #555;
+        }
+        .checkbox-row input[type="checkbox"] {
+            width: 16px; height: 16px; cursor: pointer; accent-color: #0056b3;
+        }
+        .signin-btn {
+            width: 100%; padding: 13px;
+            background-color: #0056b3; color: white;
+            border: none; border-radius: 5px;
+            font-size: 16px; font-weight: 600;
+            cursor: pointer; transition: background-color 0.2s;
+        }
+        .signin-btn:hover { background-color: #004494; }
+        .forgot-link {
+            display: block; text-align: center;
+            margin-top: 18px; font-size: 14px;
+            color: #0056b3; text-decoration: none;
+        }
+        .forgot-link:hover { text-decoration: underline; }
+        .login-card .footer-text {
+            text-align: center; margin-top: 30px;
+            padding-top: 20px; border-top: 1px solid #eee;
+            font-size: 14px; color: #666;
+        }
+        .login-card .footer-text a {
+            color: #0056b3; text-decoration: none; font-weight: 600;
+        }
+        .error-message {
+            color: #d9534f; background-color: #f8d7da;
+            border: 1px solid #f5c6cb; padding: 10px;
+            border-radius: 5px; margin-bottom: 18px;
+            font-size: 14px; display: none; text-align: center;
+        }
+
+        /* =========================================
+           DASHBOARD LAYOUT (Hidden initially)
+           ========================================= */
+        #dashboard {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+        .top-bar {
+            background-color: #002b5e; color: white;
+            padding: 15px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .top-bar-left { display: flex; align-items: center; gap: 15px; }
+        .top-logo {
+            width: 42px; height: 42px;
+            background-color: white; color: #0056b3;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: 900; font-size: 16px; border-radius: 8px;
+        }
+        .top-title { font-size: 18px; font-weight: 600; letter-spacing: 1px; }
+        .top-bar-right { display: flex; align-items: center; gap: 20px; font-size: 14px; }
+        .top-bar-right .user-name { color: #a8c7eb; font-weight: 600; }
+        .logout-btn {
+            background-color: rgba(255,255,255,0.15); color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 16px; border-radius: 6px;
+            cursor: pointer; font-size: 14px; transition: background 0.2s;
+        }
+        .logout-btn:hover { background-color: rgba(255,255,255,0.25); }
+
+        .dashboard-body { display: flex; flex: 1; }
+        .sidebar {
+            width: 240px; background-color: #ffffff;
+            border-right: 1px solid #ddd;
+            padding: 30px 0; min-height: calc(100vh - 72px);
+        }
+        .sidebar h3 {
+            font-size: 12px; text-transform: uppercase;
+            letter-spacing: 1.5px; color: #999;
+            padding: 0 25px; margin: 0 0 15px 0;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px 25px; cursor: pointer;
+            font-size: 15px; font-weight: 500; color: #444;
+            border-left: 4px solid transparent; transition: all 0.2s;
+        }
+        .nav-item:hover { background-color: #f4f8fb; color: #0056b3; }
+        .nav-item.active {
+            background-color: #e6f2ff; color: #0056b3;
+            border-left-color: #0056b3; font-weight: 600;
+        }
+        .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+
+        .main-content {
+            flex: 1; padding: 40px;
+            background-color: #f4f6f9; overflow-x: auto;
+        }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        .page-heading {
+            font-size: 26px; font-weight: 700;
+            color: #002b5e; margin: 0 0 5px 0;
+        }
+        .page-subheading { font-size: 15px; color: #666; margin: 0 0 30px 0; }
+
+        /* Classes */
+        .semester-card {
+            background: white; border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            padding: 25px; margin-bottom: 25px;
+        }
+        .semester-card h3 { margin: 0 0 5px 0; font-size: 20px; color: #002b5e; }
+        .semester-card .term-info { font-size: 14px; color: #666; margin-bottom: 20px; }
+        .class-table { width: 100%; border-collapse: collapse; }
+        .class-table th {
+            text-align: left; font-size: 12px;
+            text-transform: uppercase; letter-spacing: 1px;
+            color: #888; padding: 10px 12px;
+            border-bottom: 2px solid #eee;
+        }
+        .class-table td {
+            padding: 15px 12px; font-size: 15px;
+            border-bottom: 1px solid #f0f0f0; vertical-align: middle;
+        }
+        .class-table tr:last-child td { border-bottom: none; }
+        .course-code { font-weight: 700; color: #0056b3; }
+        .course-name { color: #333; }
+        .status-badge {
+            display: inline-block; padding: 4px 10px;
+            border-radius: 20px; font-size: 12px; font-weight: 600;
+        }
+        .status-enrolled { background-color: #d4edda; color: #155724; }
+        .status-pending { background-color: #fff3cd; color: #856404; }
+
+        /* Financial Aid */
+        .page {
+            background-color: #ffffff; width: 100%;
+            max-width: 850px; min-height: 1050px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            position: relative; box-sizing: border-box;
+            margin: 0 auto 40px auto;
+        }
+        .cover-page {
+            background: linear-gradient(135deg, #002b5e 0%, #0056b3 100%);
+            color: white; display: flex; flex-direction: column;
+            justify-content: space-between; padding: 80px 60px;
+        }
+        .cover-header { display: flex; align-items: center; gap: 20px; }
+        .cover-logo {
+            width: 80px; height: 80px; background-color: white; color: #0056b3;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: 900; font-size: 32px; border-radius: 12px; letter-spacing: -1px;
+        }
+        .cover-school-name {
+            font-size: 28px; font-weight: 600;
+            letter-spacing: 2px; text-transform: uppercase; line-height: 1.2;
+        }
+        .cover-main { margin-top: 150px; flex-grow: 1; }
+        .cover-title { font-size: 56px; font-weight: 700; margin: 0 0 20px 0; line-height: 1.1; }
+        .cover-subtitle { font-size: 24px; font-weight: 300; color: #a8c7eb; margin: 0; }
+        .cover-footer {
+            border-top: 1px solid rgba(255,255,255,0.3);
+            padding-top: 30px; font-size: 16px;
+            display: flex; justify-content: space-between; color: #d1e3f8;
+        }
+        .finance-page { padding: 50px 60px; }
+        .finance-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 3px solid #0056b3;
+            padding-bottom: 20px; margin-bottom: 40px;
+        }
+        .logo-container { display: flex; align-items: center; gap: 15px; }
+        .logo-placeholder {
+            width: 60px; height: 60px; background-color: #0056b3; color: white;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: 900; font-size: 22px; border-radius: 8px;
+        }
+        .school-name {
+            font-size: 22px; font-weight: 700; color: #0056b3;
+            text-transform: uppercase; letter-spacing: 1px; margin: 0; line-height: 1.1;
+        }
+        .date-section { text-align: right; font-size: 15px; color: #555; }
+        .date-section strong { color: #222; }
+        .finance-page h1 {
+            font-size: 26px; font-weight: 400;
+            margin-top: 0; margin-bottom: 25px; color: #222;
+        }
+        .summary-box {
+            background-color: #f8f9fa; border: 1px solid #e0e0e0;
+            border-radius: 8px; padding: 25px;
+            display: flex; align-items: center; margin-bottom: 30px;
+        }
+        .circle-chart {
+            width: 90px; height: 90px; border-radius: 50%;
+            border: 8px solid #0056b3;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: bold; font-size: 22px; color: #0056b3;
+            margin-right: 25px; background-color: white; flex-shrink: 0;
+        }
+        .summary-text { flex-grow: 1; }
+        .summary-text h2 { font-size: 22px; margin: 0 0 5px 0; font-weight: 600; }
+        .summary-text p { margin: 0; color: #666; font-size: 15px; }
+        .summary-amount { font-size: 28px; font-weight: bold; color: #222; }
+        .award-list {
+            border: 1px solid #e0e0e0; border-radius: 8px;
+            overflow: hidden; margin-bottom: 30px;
+        }
+        .award-item { padding: 20px 25px; border-bottom: 1px solid #e0e0e0; }
+        .award-item:last-child { border-bottom: none; }
+        .bg-light-green { background-color: #f0faf4; }
+        .bg-light-blue { background-color: #f4f8fb; }
+        .award-header {
+            display: flex; justify-content: space-between;
+            font-weight: 600; font-size: 18px; margin-bottom: 5px;
+        }
+        .status { font-style: italic; color: #666; font-size: 14px; margin-bottom: 15px; }
+        .view-link { color: #0056b3; text-decoration: none; font-size: 14px; font-weight: 500; }
+        .view-link::before { content: "▼ "; font-size: 10px; }
+        .refund-note {
+            background-color: #e6f2ff; border-left: 5px solid #0056b3;
+            padding: 15px 20px; margin-bottom: 30px;
+            font-size: 15px; color: #004085; border-radius: 0 4px 4px 0;
+        }
+        .refund-note strong { font-size: 16px; }
+        .total-section { border-top: 3px solid #0056b3; padding-top: 20px; }
+        .total-row {
+            display: flex; justify-content: space-between;
+            font-size: 22px; font-weight: bold; margin-bottom: 15px;
+        }
+        .total-actions {
+            color: #0056b3; font-size: 16px; font-weight: 500;
+            display: flex; align-items: center;
+        }
+        .total-actions::before { content: "▼ "; font-size: 12px; margin-right: 5px; }
+
+        /* Print */
+        @media print {
+            body { background-color: white; }
+            #homepage, #login-modal, #dashboard .top-bar, #dashboard .sidebar { display: none !important; }
+            #dashboard { display: block !important; }
+            .dashboard-body { display: block; }
+            .main-content { padding: 0; background: white; }
+            .content-section { display: none !important; }
+            .content-section.active { display: block !important; }
+            #section-financial-aid.active .page {
+                box-shadow: none; margin: 0; page-break-after: always; border: none;
+            }
+            #section-financial-aid.active .page:last-child { page-break-after: auto; }
+            .cover-page { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================
+         HOMEPAGE (Matches screenshot)
+         ========================================== -->
+    <div id="homepage">
+        
+        <!-- Top Black Bar -->
+        <div class="top-bar-black">
+            <a href="#" class="highlight-green">Virtual Student Services</a>
+            <a href="#">Student Tools</a>
+            <a href="#">Faculty & Staff</a>
+            <a href="#">Directories</a>
+            <a href="#">I Want To...</a>
+            <a href="#">Colleges</a>
+            <div class="search-box">
+                <input type="text" placeholder="Search CCC.edu">
+            </div>
+        </div>
+
+        <!-- Main Header -->
+        <div class="main-header">
+            <div class="logo-area">
+                <h1>CITY COLLEGES</h1>
+                <span>OF CHICAGO</span>
+            </div>
+            <div class="main-nav">
+                <a href="#">Future Students</a>
+                <a href="#">Current Students</a>
+                <a href="#">Academics</a>
+                <a href="#">Transfer & Career</a>
+                <a href="#">About</a>
+                <a href="#">Contact</a>
+                <a href="#" class="nav-phone">
+                    <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                    (773) COLLEGE
+                </a>
+            </div>
+        </div>
+        <div class="blue-line"></div>
+
+        <!-- Main Content -->
+        <div class="content-container">
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <div class="hero-geo-left"></div>
+                <div class="hero-geo-right"></div>
+                
+                <div class="carousel-arrow arrow-left">&lt;</div>
+                <div class="carousel-dots">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+
+                <div class="hero-content">
+                    <h2>FORWARD ▶ TOGETHER</h2>
+                    <h3>2026-2030 STRATEGIC PLAN</h3>
+                    <a href="#" class="hero-btn">Learn More</a>
+                </div>
+                
+                <div class="carousel-arrow arrow-right">&gt;</div>
+            </div>
+
+            <!-- Right Side Panels -->
+            <div class="side-panels">
+                <div class="panel">
+                    <div class="panel-header">— Become a CCC Student</div>
+                    <div class="panel-content">
+                        <strong>Welcome to CCC:</strong>
+                        Apply <a href="#">online</a> and start your journey today! Returning students can register for classes online at <a href="#" onclick="openLogin(event)">my.ccc.edu</a> during open registration.<br><br>
+                        <strong>Virtual Student Services:</strong>
+                        Access student support services online and get your questions answered at <a href="#">www.ccc.edu/vss</a>.
+                    </div>
+                </div>
+
+                <div class="panel-accordion">College & Career</div>
+                <div class="panel-accordion">GED/ESL</div>
+            </div>
+        </div>
+
+        <!-- Footer Sticky Bar -->
+        <div class="footer-bar">
+            <div class="footer-inner">
+                <div style="display: flex; align-items: center;">
+                    <div class="headset-icon">🎧</div>
+                    <button class="footer-btn-yellow" onclick="openLogin(event)">Register for the 2026-2027 School Year</button>
+                </div>
+                
+                <div style="display: flex; gap: 15px; border-left: 1px solid #555; padding-left: 20px;">
+                    <button class="footer-btn-blue" onclick="openLogin(event)">Current Student?<br>Register Now!</button>
+                    <button class="footer-btn-blue">New Student? Apply<br>Now!</button>
+                    <button class="footer-btn-blue">Need Help? Get Virtual<br>Support</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         LOGIN MODAL
+         ========================================== -->
+    <div id="login-modal">
+        <div class="login-card">
+            <button class="close-modal" onclick="closeLogin()">&times;</button>
+            <div class="logo-circle">CCC</div>
+            <h1>City College of Chicago</h1>
+            <p class="subtitle">Sign in to your student portal</p>
+
+            <div class="error-message" id="error-msg">Invalid credentials. Please try again.</div>
+
+            <form onsubmit="return validateLogin(event)">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="text" id="email" placeholder="name@student.ccc.edu" required>
+                </div>
+                <div class="form-group password-wrapper">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                    <button type="button" class="eye-icon" onclick="togglePassword()" aria-label="Toggle password visibility">
+                        <span id="eye-icon-span">👁</span>
+                    </button>
+                </div>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="keep-signed-in">
+                    <label for="keep-signed-in">Keep me signed in</label>
+                </div>
+                <button type="submit" class="signin-btn">Sign in</button>
+                <a href="#" class="forgot-link">Forgot password?</a>
+            </form>
+
+            <div class="footer-text">
+                New student? <a href="#">Get started</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         DASHBOARD (Hidden initially)
+         ========================================== -->
+    <div id="dashboard">
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="top-logo">CCC</div>
+                <div class="top-title">Student Portal</div>
+            </div>
+            <div class="top-bar-right">
+                <span class="user-name" id="user-name-display"></span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="dashboard-body">
+            <div class="sidebar">
+                <h3>Navigation</h3>
+                <div class="nav-item active" onclick="showSection('classes', this)">
+                    <span class="nav-icon">📚</span>
+                    <span>Classes</span>
+                </div>
+                <div class="nav-item" onclick="showSection('financial-aid', this)">
+                    <span class="nav-icon">💰</span>
+                    <span>Financial Aid</span>
+                </div>
+            </div>
+
+            <div class="main-content">
+
+                <!-- CLASSES SECTION -->
+                <div id="section-classes" class="content-section active">
+                    <h1 class="page-heading">My Classes</h1>
+                    <p class="page-subheading">Spring 2027 &mdash; Full-Time Student</p>
+                    <div class="semester-card">
+                        <h3>Spring 2027 Schedule</h3>
+                        <div class="term-info">January 12, 2027 &ndash; May 8, 2027</div>
+                        <table class="class-table">
+                            <thead>
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Title</th>
+                                    <th>Instructor</th>
+                                    <th>Credits</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="course-code">CIS 101</td>
+                                    <td class="course-name">Introduction to Computer Science</td>
+                                    <td>Dr. A. Johnson</td>
+                                    <td>3</td>
+                                    <td><span class="status-badge status-enrolled">Enrolled</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="course-code">ENG 102</td>
+                                    <td class="course-name">English Composition II</td>
+                                    <td>Prof. M. Lee</td>
+                                    <td>3</td>
+                                    <td><span class="status-badge status-enrolled">Enrolled</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="course-code">MATH 201</td>
+                                    <td class="course-name">Calculus I</td>
+                                    <td>Dr. R. Patel</td>
+                                    <td>4</td>
+                                    <td><span class="status-badge status-enrolled">Enrolled</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="course-code">HIS 105</td>
+                                    <td class="course-name">U.S. History to 1877</td>
+                                    <td>Prof. S. Davis</td>
+                                    <td>3</td>
+                                    <td><span class="status-badge status-enrolled">Enrolled</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="course-code">BIO 110</td>
+                                    <td class="course-name">General Biology</td>
+                                    <td>Dr. K. Nguyen</td>
+                                    <td>4</td>
+                                    <td><span class="status-badge status-pending">Pending</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- FINANCIAL AID SECTION -->
+                <div id="section-financial-aid" class="content-section">
+                    <h1 class="page-heading">Financial Aid</h1>
+                    <p class="page-subheading">Academic Year 2026 &ndash; 2027 Award Package</p>
+
+                    <!-- PAGE 1: COVER PAGE -->
+                    <div class="page cover-page">
+                        <div class="cover-header">
+                            <div class="cover-logo">CCC</div>
+                            <div class="cover-school-name">City College<br>of Chicago</div>
+                        </div>
+                        <div class="cover-main">
+                            <h1 class="cover-title">Financial Aid<br>Award Package</h1>
+                            <p class="cover-subtitle">Academic Year 2026 - 2027</p>
+                        </div>
+                        <div class="cover-footer">
+                            <span>Student Financial Services</span>
+                            <span>Confidential Document</span>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 2: FINANCIAL AID DETAILS -->
+                    <div class="page finance-page">
+                        <div class="finance-header">
+                            <div class="logo-container">
+                                <div class="logo-placeholder">CCC</div>
+                                <h1 class="school-name">City College<br>of Chicago</h1>
+                            </div>
+                            <div class="date-section">
+                                <strong>Date:</strong> <span id="currentDate"></span>
+                            </div>
+                        </div>
+
+                        <h1>You have the following Awards</h1>
+
+                        <div class="summary-box">
+                            <div class="circle-chart">100%</div>
+                            <div class="summary-text">
+                                <h2>Scholarships and Grants</h2>
+                                <p>Money you don't have to pay back</p>
+                            </div>
+                            <div class="summary-amount">$12,400.00</div>
+                        </div>
+
+                        <div class="award-list">
+                            <div class="award-item bg-light-green">
+                                <div class="award-header">
+                                    <span>City College of Chicago Grant</span>
+                                    <span>$11,600.00</span>
+                                </div>
+                                <div class="status">ACCEPTED</div>
+                                <a href="#" class="view-link">View award</a>
+                            </div>
+                            <div class="award-item bg-light-blue">
+                                <div class="award-header">
+                                    <span>Federal Pell Grant</span>
+                                    <span>$600.00</span>
+                                </div>
+                                <div class="status">ACCEPTED</div>
+                                <a href="#" class="view-link">View award</a>
+                            </div>
+                            <div class="award-item bg-light-green">
+                                <div class="award-header">
+                                    <span>Next NC Scholarship</span>
+                                    <span>$200.00</span>
+                                </div>
+                                <div class="status">ACCEPTED</div>
+                                <a href="#" class="view-link">View award</a>
+                            </div>
+                        </div>
+
+                        <div class="refund-note">
+                            <strong>Refund Notice:</strong> Based on your billing and financial aid, a total of <strong>$3,500.00</strong> will be refunded to your student account.
+                        </div>
+
+                        <div class="total-section">
+                            <div class="total-row">
+                                <span>Total Awards</span>
+                                <span>$12,400.00</span>
+                            </div>
+                            <div class="total-actions">Accept or Decline All</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-fill today's date
+        const date = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').textContent = date.toLocaleDateString('en-US', options);
+
+        // Modal controls
+        function openLogin(event) {
+            if (event) event.preventDefault(); // Prevent default anchor behavior
+            document.getElementById('login-modal').style.display = 'flex';
+        }
+        function closeLogin() {
+            document.getElementById('login-modal').style.display = 'none';
+            document.getElementById('error-msg').style.display = 'none';
+        }
+
+        // Toggle password visibility
+        function togglePassword() {
+            const pw = document.getElementById('password');
+            const icon = document.getElementById('eye-icon-span');
+            if (pw.type === 'password') {
+                pw.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                pw.type = 'password';
+                icon.textContent = '👁';
+            }
+        }
+
+        // Login validation
+        function validateLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-msg');
+
+            const isValidEmail = email.endsWith('@student.ccc.edu');
+            const isValidPassword = (password === 'Range@2025');
+
+            if (isValidEmail && isValidPassword) {
+                const username = email.split('@')[0];
+                document.getElementById('homepage').style.display = 'none';
+                document.getElementById('login-modal').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'flex';
+                document.getElementById('user-name-display').textContent = username;
+                errorMsg.style.display = 'none';
+                showSection('classes', document.querySelector('.nav-item'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                errorMsg.style.display = 'block';
+            }
+            return false;
+        }
+
+        // Switch sections
+        function showSection(sectionId, navElement) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('section-' + sectionId).classList.add('active');
+            if (navElement) navElement.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Logout
+        function logout() {
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('homepage').style.display = 'block';
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('error-msg').style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
